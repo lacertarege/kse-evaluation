@@ -1,69 +1,55 @@
 # Khipu Semantic Engine (KSE)
 
-**Fred Moya · Khipu Systems · C++ · Columnar analytics / Analítica columnar**
-
-[English](#english) · [Español](#español) · [Measurements / Mediciones](#measurements--mediciones) · [SQL](#sql) · [Contact / Contacto](https://www.linkedin.com/in/fred-moya-espinoza/)
-
-## English
-
-I built KSE to run analytical reports on local columnar files, so a team can repeat expensive queries without sending them back to the production database.
-
-**Where does preparation pay off?** On 4,373,472,329 Criteo impressions, the second pass of 20 queries took **38.29 s in KSE and 243.59 s in DuckDB**. Both matched the reference answers. KSE was faster on 17 queries. DuckDB was faster on the numeric range, the combined filters and the top 100 rows.
-
-That 6.36× ratio depends on the workload. Q09 alone accounted for 53% of DuckDB’s time. Excluding it, the ratio falls to **2.99×**. KSE could use precomputed aggregates. Building auxiliary structures took an extra 510.14 s on a separate machine and increased its Criteo file from 93.03 to 109.32 GB.
-
-**When does the result reverse?** For 48,722,602 New York taxi records, opening the database and running all 20 queries took **8.33 s in KSE versus 0.59 s in DuckDB**. Once open, the repeat totals were **27.23 ms versus 285.91 ms**. Session length matters.
-
-These are internal tests of an experimental build (V8). The results describe this candidate only. Independent replication and validation on unseen queries remain open. The separate [concurrency test](#concurrency--concurrencia) uses generated data.
-
-[Evaluate KSE with Fred Moya](https://www.linkedin.com/in/fred-moya-espinoza/). Bring a short query, a long report and the expected results. We can agree on a resource budget and measure preparation, first use and repeated use separately.
+**Fred Moya · Khipu Systems** · [Español](#español) · [English](#english) · [LinkedIn](https://www.linkedin.com/in/fred-moya-espinoza/)
 
 ## Español
 
-Desarrollé KSE para ejecutar reportes analíticos sobre archivos columnares locales. Así, un equipo puede repetir consultas costosas sin volver a enviarlas a la base de producción.
+Desarrollé **KSE**, un motor que permite generar reportes sobre miles de millones de registros a partir de una copia local de los datos. Así se evita consultar la base de la empresa con cada reporte.
 
-**¿Cuándo compensa preparar los datos?** Sobre 4.373.472.329 impresiones de Criteo, la segunda pasada de 20 consultas tomó **38,29 s en KSE y 243,59 s en DuckDB**. Ambos coincidieron con las respuestas de referencia. KSE fue más rápido en 17 consultas. DuckDB ganó en el filtro por rango numérico, los filtros combinados y la selección de las primeras 100 filas ordenadas.
+Descargué dos conjuntos de datos públicos y comparé KSE con DuckDB en el mismo servidor. **Ambos respondieron correctamente las 40 consultas.**
 
-La relación de 6,36 veces depende de la carga. Una sola consulta, Q09, concentró el 53 % del tiempo de DuckDB. Al excluirla, la relación baja a **2,99 veces**. KSE pudo aprovechar agregados precalculados. Generar las estructuras auxiliares en otra máquina añadió 510,14 s de preparación y elevó el tamaño del archivo de Criteo de 93,03 a 109,32 GB.
+**Tiempo para repetir los 20 reportes de cada prueba**
 
-**¿Cuándo se invierte el resultado?** Con 48.722.602 registros de taxis de Nueva York, abrir la base y ejecutar las 20 consultas tomó **8,33 s en KSE frente a 0,59 s en DuckDB**. Con la base abierta, los totales en repetición fueron **27,23 ms frente a 285,91 ms**. La duración de la sesión importa.
+| Fuente de los datos | Registros | KSE | DuckDB |
+|---|---:|---:|---:|
+| [Criteo · anuncios mostrados](https://huggingface.co/datasets/criteo/CriteoClickLogs) | 4.373.472.329 | **38 segundos** | 4 min 4 s |
+| [Ciudad de Nueva York · viajes en taxi amarillo](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) | 48.722.602 | **27 milisegundos** | 286 milisegundos |
 
-Son pruebas internas de una versión experimental (V8). Las cifras corresponden solo a esa candidata. Quedan pendientes la réplica independiente y la validación con consultas inéditas. La [prueba de concurrencia](#concurrency--concurrencia) se hizo por separado con datos generados.
+En ambas pruebas, KSE redujo en **más del 90 %** tanto el tiempo de CPU como el pico de memoria del proceso frente a DuckDB.
 
-[Evaluar KSE con Fred Moya](https://www.linkedin.com/in/fred-moya-espinoza/). Propongo elegir una consulta breve y un reporte largo con resultados conocidos, acordar los recursos disponibles y medir por separado la preparación, la primera ejecución y las repeticiones.
+La comparación parte de una base abierta y datos ya preparados, lo que requiere tiempo y espacio. Al incluir la apertura y la primera ejecución con los datos de taxis, **DuckDB fue más rápido**.
 
-## Data sources / Fuentes de datos
+Estas son pruebas internas de una versión en desarrollo. [Hablemos de cómo evaluar KSE con tus propios reportes](https://www.linkedin.com/in/fred-moya-espinoza/).
 
-| Source / Fuente | Coverage / Cobertura | Rows / Filas | Parquet files / Archivos | Parquet bytes | Columns tested / Columnas evaluadas |
-|---|---|---:|---:|---:|---:|
-| [NYC TLC · Yellow Taxi Trip Records](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) | 2025-01 → 2025-12 | 48 722 602 | 12 | 829 973 299 | 7 |
-| [Criteo · CriteoClickLogs](https://huggingface.co/datasets/criteo/CriteoClickLogs) · [download snapshot / versión descargada](https://huggingface.co/datasets/criteo/CriteoClickLogs/tree/e11d69ae913b16cdd7387706a2133def0fdc6ced) | 2015-02-15 → 2015-03-10 | 4 373 472 329 | 6 027 | 275 914 326 123 | 22 |
+## English
 
-**EN** · NYC includes every row in the twelve monthly files, even when the pickup date falls outside the file month. Criteo covers 24 days of anonymized advertising logs. The download audit checked SHA-256 for all 6,027 Parquet files and counted rows from their metadata. These are input sizes. Queries ran on prepared native tables or files. A query can skip data or use aggregates.
+I built **KSE**, a data engine that lets teams run reports on billions of records using a local copy of their data. This avoids querying the production database for every report.
 
-**ES** · NYC incluye todas las filas de los doce archivos mensuales, incluso los viajes cuya fecha cae fuera del mes del archivo. Criteo cubre 24 días de registros publicitarios anonimizados. La auditoría de descarga verificó el SHA-256 de los 6.027 archivos Parquet y contó las filas en sus metadatos. Los tamaños corresponden a las fuentes. Las consultas operaron sobre tablas o archivos nativos preparados y podían omitir datos o usar agregados.
+I tested KSE and DuckDB on the same server using public taxi and advertising data. **Both returned correct results for all 40 queries.**
 
-<details>
-<summary>NYC · Monthly downloads and checksums / Descargas mensuales y huellas</summary>
+**Time to rerun each set of 20 reports**
 
-| Parquet | Rows / Filas | Bytes | SHA-256 |
-|---|---:|---:|---|
-| [yellow_tripdata_2025-01.parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-01.parquet) | 3 475 226 | 59 158 238 | `9af277e4c0d3f9deb30644da822981e1e7df6af58313170fd3aa8a474485488a` |
-| [yellow_tripdata_2025-02.parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-02.parquet) | 3 577 543 | 60 343 086 | `037cba555a73663f3a51a2c27816e40e3feb364769942bdf122b9da31e377bd3` |
-| [yellow_tripdata_2025-03.parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-03.parquet) | 4 145 257 | 69 964 745 | `20c4b77cce457b7cfdae77c5069ca7dc91c167f876a41467f4502ab69487a186` |
-| [yellow_tripdata_2025-04.parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-04.parquet) | 3 970 553 | 67 352 824 | `6f98938de9380a3f85600533816f0dc0e6d9b5b210e485d623952bac599bbe28` |
-| [yellow_tripdata_2025-05.parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-05.parquet) | 4 591 845 | 77 837 865 | `7ef46bcd0fceee7f8c0bb38a532be05bceefabb512d4bb0b32a7727dd862b15c` |
-| [yellow_tripdata_2025-06.parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-06.parquet) | 4 322 960 | 73 542 954 | `1bea7f5b09c744414451fa7fef09fbc5a393ffb1621c859be6ba0df23a14e1b6` |
-| [yellow_tripdata_2025-07.parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-07.parquet) | 3 898 963 | 66 943 728 | `1efa6a0458dc60341f7f81dcbb5015af731f42d1a109f4e0d594dd46970fd4ef` |
-| [yellow_tripdata_2025-08.parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-08.parquet) | 3 574 091 | 62 293 743 | `b982ace703e3564d92e94edae5ec93515f4f1fb07a5b95e7404c32464c1a6a89` |
-| [yellow_tripdata_2025-09.parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-09.parquet) | 4 251 015 | 72 432 945 | `cd39b9901f01d1fd752d45cbaec91ee5f68c4dddf9e261e938c1dbab404644c7` |
-| [yellow_tripdata_2025-10.parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-10.parquet) | 4 428 699 | 75 267 589 | `e1f63caf331bc6230d9c6f757cb88e55fdc2bddde185fb414d2c947abdc773c3` |
-| [yellow_tripdata_2025-11.parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-11.parquet) | 4 181 444 | 71 134 255 | `2cf2f3127f96d4d5dea30f8afe05119cf8e4ba57bd9e60b789d3f296fc8459ab` |
-| [yellow_tripdata_2025-12.parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-12.parquet) | 4 305 006 | 73 701 327 | `eaba7ff61ebb6453fc6f673fda43d621380307f869b768b124992e8486c785e1` |
+| Data source | Records | KSE | DuckDB |
+|---|---:|---:|---:|
+| [Criteo · ad impressions](https://huggingface.co/datasets/criteo/CriteoClickLogs) | 4,373,472,329 | **38 seconds** | 4 min 4 s |
+| [New York City · yellow taxi trips](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) | 48,722,602 | **27 milliseconds** | 286 milliseconds |
 
-</details>
+On both workloads, KSE reduced CPU time and peak process memory by **more than 90% each** compared with DuckDB.
+
+These gains came from repeating reports with the data prepared and the database open. Preparation takes time and storage. On the New York data, **DuckDB was faster** when the comparison included opening the database and running the first set of reports.
+
+These are internal tests of a build under development. [Discuss an evaluation with your own reports](https://www.linkedin.com/in/fred-moya-espinoza/).
+
+---
 
 ## Measurements / Mediciones
+
+<details>
+<summary>Resultados completos frente a DuckDB y ClickHouse / Full results</summary>
+
+**ES** · En la prueba de Criteo, KSE fue más rápido en 17 de 20 consultas. DuckDB ganó en Q05, Q08 y Q20. Q09 sumó el 53 % del tiempo de DuckDB. Al excluirla, la relación de tiempos pasa de 6,36 a 2,99 veces a favor de KSE. El motor aprovechó cálculos previos. Preparar esas estructuras en otra máquina añadió 510,14 segundos y aumentó el archivo de 93,03 a 109,32 GB.
+
+**EN** · On Criteo, KSE was faster on 17 of the 20 queries. DuckDB won on Q05, Q08 and Q20. Q09 accounted for 53% of DuckDB’s time. Without it, the time ratio drops from 6.36× to 2.99× in KSE’s favor. KSE used precomputed aggregates. Preparing those structures on another machine added 510.14 seconds and increased the file from 93.03 to 109.32 GB.
 
 **EN** · Each row covers the same 20 statements unless marked **19**. For Criteo, ClickHouse rejected Q19 (correlated subquery with `DISTINCT`, error 48). The two rows marked **19** omit Q19 on both sides. Times include result delivery. Opening is separate from query execution.
 
@@ -97,7 +83,46 @@ Son pruebas internas de una versión experimental (V8). Las cifras corresponden 
 
 **ES** · Los segundos de CPU suman el trabajo de los hilos. El RSS mide la memoria residente del proceso y deja fuera parte de la caché de archivos de Linux. La preparación, la apertura y las consultas tienen costes de memoria distintos. La tabla muestra el mayor valor de RSS entre las consultas de cada pasada y el pico de apertura por separado.
 
-### Test conditions / Condiciones de prueba
+</details>
+
+<details>
+<summary>Descargas y volumen de datos / Downloads and data volume</summary>
+
+| Source / Fuente | Coverage / Cobertura | Rows / Filas | Parquet files / Archivos | Parquet bytes | Columns tested / Columnas evaluadas |
+|---|---|---:|---:|---:|---:|
+| [NYC TLC · Yellow Taxi Trip Records](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) | 2025-01 → 2025-12 | 48 722 602 | 12 | 829 973 299 | 7 |
+| [Criteo · CriteoClickLogs](https://huggingface.co/datasets/criteo/CriteoClickLogs) · [download snapshot / versión descargada](https://huggingface.co/datasets/criteo/CriteoClickLogs/tree/e11d69ae913b16cdd7387706a2133def0fdc6ced) | 2015-02-15 → 2015-03-10 | 4 373 472 329 | 6 027 | 275 914 326 123 | 22 |
+
+**EN** · NYC includes every row in the twelve monthly files, even when the pickup date falls outside the file month. Criteo covers 24 days of anonymized advertising logs. The download audit checked SHA-256 for all 6,027 Parquet files and counted rows from their metadata. These are input sizes. Queries ran on prepared native tables or files. A query can skip data or use aggregates.
+
+**ES** · NYC incluye todas las filas de los doce archivos mensuales, incluso los viajes cuya fecha cae fuera del mes del archivo. Criteo cubre 24 días de registros publicitarios anonimizados. La auditoría de descarga verificó el SHA-256 de los 6.027 archivos Parquet y contó las filas en sus metadatos. Los tamaños corresponden a las fuentes. Las consultas operaron sobre tablas o archivos nativos preparados y podían omitir datos o usar agregados.
+
+<details>
+<summary>NYC · Monthly downloads and checksums / Descargas mensuales y huellas</summary>
+
+| Parquet | Rows / Filas | Bytes | SHA-256 |
+|---|---:|---:|---|
+| [yellow_tripdata_2025-01.parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-01.parquet) | 3 475 226 | 59 158 238 | `9af277e4c0d3f9deb30644da822981e1e7df6af58313170fd3aa8a474485488a` |
+| [yellow_tripdata_2025-02.parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-02.parquet) | 3 577 543 | 60 343 086 | `037cba555a73663f3a51a2c27816e40e3feb364769942bdf122b9da31e377bd3` |
+| [yellow_tripdata_2025-03.parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-03.parquet) | 4 145 257 | 69 964 745 | `20c4b77cce457b7cfdae77c5069ca7dc91c167f876a41467f4502ab69487a186` |
+| [yellow_tripdata_2025-04.parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-04.parquet) | 3 970 553 | 67 352 824 | `6f98938de9380a3f85600533816f0dc0e6d9b5b210e485d623952bac599bbe28` |
+| [yellow_tripdata_2025-05.parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-05.parquet) | 4 591 845 | 77 837 865 | `7ef46bcd0fceee7f8c0bb38a532be05bceefabb512d4bb0b32a7727dd862b15c` |
+| [yellow_tripdata_2025-06.parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-06.parquet) | 4 322 960 | 73 542 954 | `1bea7f5b09c744414451fa7fef09fbc5a393ffb1621c859be6ba0df23a14e1b6` |
+| [yellow_tripdata_2025-07.parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-07.parquet) | 3 898 963 | 66 943 728 | `1efa6a0458dc60341f7f81dcbb5015af731f42d1a109f4e0d594dd46970fd4ef` |
+| [yellow_tripdata_2025-08.parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-08.parquet) | 3 574 091 | 62 293 743 | `b982ace703e3564d92e94edae5ec93515f4f1fb07a5b95e7404c32464c1a6a89` |
+| [yellow_tripdata_2025-09.parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-09.parquet) | 4 251 015 | 72 432 945 | `cd39b9901f01d1fd752d45cbaec91ee5f68c4dddf9e261e938c1dbab404644c7` |
+| [yellow_tripdata_2025-10.parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-10.parquet) | 4 428 699 | 75 267 589 | `e1f63caf331bc6230d9c6f757cb88e55fdc2bddde185fb414d2c947abdc773c3` |
+| [yellow_tripdata_2025-11.parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-11.parquet) | 4 181 444 | 71 134 255 | `2cf2f3127f96d4d5dea30f8afe05119cf8e4ba57bd9e60b789d3f296fc8459ab` |
+| [yellow_tripdata_2025-12.parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-12.parquet) | 4 305 006 | 73 701 327 | `eaba7ff61ebb6453fc6f673fda43d621380307f869b768b124992e8486c785e1` |
+
+</details>
+
+</details>
+
+<details>
+<summary>Servidor, método y límites / Server, method and limitations</summary>
+
+**KSE V8** · Versión experimental en C++ sin réplica independiente. / Experimental C++ build awaiting independent replication.
 
 | Component / Componente | Configuration / Configuración |
 |---|---|
@@ -135,7 +160,12 @@ Son pruebas internas de una versión experimental (V8). Las cifras corresponden 
 
 </details>
 
+</details>
+
 ## SQL
+
+<details>
+<summary>Cómo leer las tablas y las consultas / How to read the query tables</summary>
 
 **EN** · Expand either dataset for per-query timings and the executed statements. Explanatory comments are omitted. Time columns are milliseconds. A dash marks the failed query. Output rows count returned records, not input rows scanned.
 
@@ -143,6 +173,8 @@ Son pruebas internas de una versión experimental (V8). Las cifras corresponden 
 
 - **NYC** · `taxis_2025` · `source_month` (YYYYMM), `pickup_date` (YYYYMMDD), `pickup_hour`, `pickup_zone`, `passenger_count`, `passenger_missing`, `fare_cents`.
 - **Criteo** · `clicks` · `day`, `label`, `integer_feature_1…13`, `categorical_feature_1, 2, 5, 6, 9, 14, 17`.
+
+</details>
 
 <details>
 <summary>NYC · 20 queries / 20 consultas · ms</summary>
@@ -593,6 +625,9 @@ LIMIT 100;
 
 ## Concurrency / Concurrencia
 
+<details>
+<summary>Prueba separada con datos generados, citada en LinkedIn / Separate test with generated data</summary>
+
 **EN** · This is the separate workload cited on LinkedIn. It used generated taxi-style data with 265 zones and four integer fields. The two successive versions contained 530,000 and 532,650 rows. Each engine returned **46,080 correct responses** across the two scenarios. KSE used less than half the peak container memory and at least 45% less execution CPU time, with higher write volume.
 
 **ES** · Esta es la prueba de concurrencia citada en LinkedIn. Usó datos generados con un esquema de taxis, 265 zonas y cuatro campos enteros. Las dos versiones sucesivas contenían 530.000 y 532.650 filas. Cada motor entregó **46.080 respuestas correctas** entre ambos escenarios. KSE usó menos de la mitad de memoria en el pico del contenedor y al menos un 45 % menos de tiempo de CPU en ejecución, con mayor volumen de escritura.
@@ -610,8 +645,4 @@ LIMIT 100;
 
 **ES** · OCI Santiago, Oracle Linux Server 9.8, 4 OCPU y 32 GiB de RAM. KSE y DuckDB 1.4.3 corrieron en contenedores Podman separados con 2 o 4 CPU, 8 GiB por contenedor y sin intercambio. Se usaron 1, 4, 8 o 16 clientes, filas ordenadas y mezcladas y actualizaciones durante la ejecución. Cada escenario por motor incluyó 8.640 conteos, 5.760 reportes, 5.760 filtros selectivos y 2.880 filtros amplios. Los objetivos también exigían cumplir el tiempo y la vigencia de los datos. Las últimas dos columnas incluyen carga adicional en el servidor.
 
----
-
-KSE is proprietary and under development. This page shares benchmark SQL and measurements. [Discuss a technical evaluation or licensing](https://www.linkedin.com/in/fred-moya-espinoza/).
-
-KSE es un motor propietario en desarrollo. Esta página comparte las consultas de prueba y sus mediciones. [Conversar sobre una evaluación técnica o una licencia](https://www.linkedin.com/in/fred-moya-espinoza/).
+</details>
