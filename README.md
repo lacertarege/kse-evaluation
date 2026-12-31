@@ -122,14 +122,16 @@ Son pruebas internas de una versión experimental (V8). Las cifras corresponden 
 <details>
 <summary>Separate experiment · Another build on 4 logical CPUs / Otra versión con 4 CPU lógicas</summary>
 
-**EN** · A separate NYC test alternated V8 and V9 five times per build on four logical CPUs (two physical cores), with a 12 GiB process limit. All 200 responses matched. V9 reduced median opening time slightly but took longer to execute the batch. This is a development experiment.
+**EN** · A separate NYC test alternated V8 and V9 five times per build on four logical CPUs (two physical cores), with a 12 GiB process limit. Criteo had two passes per build on the same profile. All 280 responses matched. V9 opened NYC slightly faster, but both query batches took slightly longer. This is a development experiment.
 
-**ES** · En otra prueba de NYC alterné V8 y V9 cinco veces por versión con cuatro CPU lógicas (dos núcleos físicos) y un límite de 12 GiB por proceso. Las 200 respuestas coincidieron. V9 redujo ligeramente la mediana de apertura y tardó más en ejecutar el lote. Es un experimento de desarrollo.
+**ES** · En otra prueba de NYC alterné V8 y V9 cinco veces por versión con cuatro CPU lógicas (dos núcleos físicos) y un límite de 12 GiB por proceso. En Criteo se hicieron dos pasadas por versión con el mismo perfil. Las 280 respuestas coincidieron. V9 abrió NYC algo más rápido, pero ambos lotes de consultas tardaron un poco más. Es un experimento de desarrollo.
 
-| NYC | Median open / Mediana de apertura (ms) | Sum of query medians / Suma de medianas (ms) | CPU (ms) |
-|---|---:|---:|---:|
-| V8 | 20 275.31 | 36.83 | 33.41 |
-| V9 | 19 909.80 | 37.44 | 33.87 |
+| Data | KSE | Median open / Mediana de apertura (ms) | Sum of query medians / Suma de medianas (ms) | CPU (ms) |
+|---|---|---:|---:|---:|
+| NYC | V8 | 20 275.31 | 36.83 | 33.41 |
+| NYC | V9 | 19 909.80 | 37.44 | 33.87 |
+| Criteo | V8 | 170.74 | 90 086.47 | 131 032.99 |
+| Criteo | V9 | 171.36 | 90 726.65 | 131 283.77 |
 
 </details>
 
