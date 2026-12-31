@@ -4,48 +4,54 @@
 
 ## Español
 
-Desarrollé **KSE**, un motor de bases de datos columnar diseñado para consultar miles de millones de registros con mayor rapidez y menor consumo de CPU y memoria.
+Desarrollé **KSE**, un motor de bases de datos columnar diseñado para ejecutar consultas analíticas sobre grandes volúmenes de datos con mayor rapidez y menor consumo de CPU y memoria.
 
-Descargué dos conjuntos de datos públicos y comparé KSE con DuckDB en el mismo servidor. **Ambos respondieron correctamente las 40 consultas.**
+KSE almacena los datos por columnas en archivos de formato propio (`.kpu`) y permite consultarlos con T-SQL. Puede funcionar junto a los sistemas existentes como motor analítico complementario (*sidecar*) para construir un *data warehouse* o un *data mart*.
+
+Comparé KSE con otro motor de bases de datos en el mismo servidor, usando dos conjuntos de datos públicos. **Ambos respondieron correctamente las 40 consultas.**
 
 **Tiempo para repetir las 20 consultas de cada prueba**
 
-| Fuente de los datos | Registros | KSE | DuckDB |
+| Fuente de los datos | Registros | KSE | Referencia |
 |---|---:|---:|---:|
 | [Criteo · anuncios mostrados](https://huggingface.co/datasets/criteo/CriteoClickLogs) | 4.373.472.329 | **38 segundos** | 4 min 4 s |
 | [Ciudad de Nueva York · viajes en taxi amarillo](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) | 48.722.602 | **27 milisegundos** | 286 milisegundos |
 
-En ambas pruebas, KSE redujo en **más del 90 %** tanto el tiempo de CPU como el pico de memoria del proceso frente a DuckDB.
+En ambas pruebas, KSE redujo en **más del 90 %** tanto el tiempo de CPU como el pico de memoria del proceso frente al motor de referencia.
 
-La comparación parte de una base abierta y datos ya preparados, lo que requiere tiempo y espacio. Al incluir la apertura y la primera ejecución con los datos de taxis, **DuckDB fue más rápido**.
+La comparación parte de una base abierta y datos ya preparados, lo que requiere tiempo y espacio. Al incluir la apertura y la primera ejecución con los datos de taxis, **el motor de referencia fue más rápido**.
 
-Estas son pruebas internas de una versión en desarrollo. [Hablemos de cómo evaluar KSE con tus propios datos y consultas](https://www.linkedin.com/in/fred-moya-espinoza/).
+Pruebas internas de una versión en desarrollo. [Ver motores y mediciones](#measurements--mediciones) · [Hablemos de cómo evaluar KSE con tus propios datos y consultas](https://www.linkedin.com/in/fred-moya-espinoza/).
 
 ## English
 
-I built **KSE**, a columnar database engine designed to query billions of records faster while using less CPU time and memory.
+I built **KSE**, a columnar database engine designed to run analytical queries on large datasets faster while using less CPU time and memory.
 
-I tested KSE and DuckDB on the same server using public taxi and advertising data. **Both returned correct results for all 40 queries.**
+KSE stores data by column in its own `.kpu` file format and supports T-SQL queries. It can run alongside existing systems as an analytics *sidecar* for a data warehouse or data mart.
+
+I compared KSE with another database engine on the same server using two public datasets. **Both returned correct results for all 40 queries.**
 
 **Time to rerun each set of 20 queries**
 
-| Data source | Records | KSE | DuckDB |
+| Data source | Records | KSE | Reference |
 |---|---:|---:|---:|
 | [Criteo · ad impressions](https://huggingface.co/datasets/criteo/CriteoClickLogs) | 4,373,472,329 | **38 seconds** | 4 min 4 s |
 | [New York City · yellow taxi trips](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) | 48,722,602 | **27 milliseconds** | 286 milliseconds |
 
-On both workloads, KSE reduced CPU time and peak process memory by **more than 90% each** compared with DuckDB.
+On both workloads, KSE reduced CPU time and peak process memory by **more than 90% each** compared with the reference engine.
 
-These gains came from repeating queries with the data prepared and the database open. Preparation takes time and storage. On the New York data, **DuckDB was faster** when the comparison included opening the database and running the first set of queries.
+These gains came from repeating queries with the data prepared and the database open. Preparation takes time and storage. On the New York data, **the reference engine was faster** when the comparison included opening the database and running the first set of queries.
 
-These are internal tests of a build under development. [Discuss an evaluation with your own data and queries](https://www.linkedin.com/in/fred-moya-espinoza/).
+Internal tests of a development build. [Engines and results](#measurements--mediciones) · [Discuss an evaluation with your own data and queries](https://www.linkedin.com/in/fred-moya-espinoza/).
 
 ---
 
 ## Measurements / Mediciones
 
 <details>
-<summary>Resultados completos frente a DuckDB y ClickHouse / Full results</summary>
+<summary>Comparación completa y motor de referencia / Full comparison and reference engine</summary>
+
+**Referencia / Reference** · DuckDB 1.4.4. La tabla inicial compara KSE con DuckDB en las 20 consultas de cada conjunto. / The summary compares KSE with DuckDB on all 20 queries per dataset.
 
 **ES** · En la prueba de Criteo, KSE fue más rápido en 17 de 20 consultas. DuckDB ganó en Q05, Q08 y Q20. Q09 sumó el 53 % del tiempo de DuckDB. Al excluirla, la relación de tiempos pasa de 6,36 a 2,99 veces a favor de KSE. El motor aprovechó cálculos previos. Preparar esas estructuras en otra máquina añadió 510,14 segundos y aumentó el archivo de 93,03 a 109,32 GB.
 
