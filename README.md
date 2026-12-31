@@ -4,11 +4,11 @@
 
 ## Español
 
-Desarrollé **KSE**, un motor que permite generar reportes sobre miles de millones de registros a partir de una copia local de los datos. Así se evita consultar la base de la empresa con cada reporte.
+Desarrollé **KSE**, un motor de bases de datos columnar diseñado para consultar miles de millones de registros con mayor rapidez y menor consumo de CPU y memoria.
 
 Descargué dos conjuntos de datos públicos y comparé KSE con DuckDB en el mismo servidor. **Ambos respondieron correctamente las 40 consultas.**
 
-**Tiempo para repetir los 20 reportes de cada prueba**
+**Tiempo para repetir las 20 consultas de cada prueba**
 
 | Fuente de los datos | Registros | KSE | DuckDB |
 |---|---:|---:|---:|
@@ -19,15 +19,15 @@ En ambas pruebas, KSE redujo en **más del 90 %** tanto el tiempo de CPU como el
 
 La comparación parte de una base abierta y datos ya preparados, lo que requiere tiempo y espacio. Al incluir la apertura y la primera ejecución con los datos de taxis, **DuckDB fue más rápido**.
 
-Estas son pruebas internas de una versión en desarrollo. [Hablemos de cómo evaluar KSE con tus propios reportes](https://www.linkedin.com/in/fred-moya-espinoza/).
+Estas son pruebas internas de una versión en desarrollo. [Hablemos de cómo evaluar KSE con tus propios datos y consultas](https://www.linkedin.com/in/fred-moya-espinoza/).
 
 ## English
 
-I built **KSE**, a data engine that lets teams run reports on billions of records using a local copy of their data. This avoids querying the production database for every report.
+I built **KSE**, a columnar database engine designed to query billions of records faster while using less CPU time and memory.
 
 I tested KSE and DuckDB on the same server using public taxi and advertising data. **Both returned correct results for all 40 queries.**
 
-**Time to rerun each set of 20 reports**
+**Time to rerun each set of 20 queries**
 
 | Data source | Records | KSE | DuckDB |
 |---|---:|---:|---:|
@@ -36,9 +36,9 @@ I tested KSE and DuckDB on the same server using public taxi and advertising dat
 
 On both workloads, KSE reduced CPU time and peak process memory by **more than 90% each** compared with DuckDB.
 
-These gains came from repeating reports with the data prepared and the database open. Preparation takes time and storage. On the New York data, **DuckDB was faster** when the comparison included opening the database and running the first set of reports.
+These gains came from repeating queries with the data prepared and the database open. Preparation takes time and storage. On the New York data, **DuckDB was faster** when the comparison included opening the database and running the first set of queries.
 
-These are internal tests of a build under development. [Discuss an evaluation with your own reports](https://www.linkedin.com/in/fred-moya-espinoza/).
+These are internal tests of a build under development. [Discuss an evaluation with your own data and queries](https://www.linkedin.com/in/fred-moya-espinoza/).
 
 ---
 
