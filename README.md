@@ -8,18 +8,18 @@ Desarrollé **KSE**, un motor de bases de datos columnar diseñado para ejecutar
 
 KSE almacena los datos por columnas en archivos de formato propio (`.kpu`) y permite consultarlos con T-SQL. Puede funcionar junto a los sistemas existentes como motor analítico complementario (*sidecar*) para construir un *data warehouse* o un *data mart*.
 
-**KSE V27 está activo en el entorno de pruebas.** Las 62 consultas coincidieron con sus referencias. En los dos conjuntos públicos de esta tabla, DuckDB también devolvió los 40 resultados esperados.
+**KSE V27 está activo en el entorno de pruebas.** Los resultados de las 62 consultas coincidieron con los esperados. La tabla muestra las mediciones previas al despliegue en dos conjuntos de datos públicos.
 
 **Tiempo de las 20 consultas de cada conjunto con la base abierta**
 
-| Fuente de los datos | Registros | KSE V27 | DuckDB 1.4.4 |
+| Fuente de los datos | Registros | KSE V27 | Referencia |
 | --- | ---: | ---: | ---: |
 | [Criteo · anuncios mostrados](https://huggingface.co/datasets/criteo/CriteoClickLogs) | 4.373.472.329 | **1 min 21 s** | 37 min 39 s |
 | [Ciudad de Nueva York · viajes en taxi amarillo](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) | 48.722.602 | **17,8 ms** | 2220,4 ms |
 
-En Criteo, KSE consumió 110,40 s de CPU y alcanzó 48,88 MiB de memoria residente. DuckDB consumió 2400,87 s de CPU y alcanzó 7543,36 MiB.
+Frente al mismo motor de referencia, KSE usó **un 95,4 % menos de tiempo de CPU y un 99,4 % menos de memoria en el pico** con Criteo. Con los viajes en taxi, las reducciones fueron del **99,8 % y del 88,6 %**, respectivamente.
 
-La tabla excluye la preparación y la apertura. KSE tardó 12,87 s en abrir Taxis con proyecciones automáticas. En Criteo, reconstruir los índices y agregados de KSE desde las columnas existentes tomó 546,61 s. DuckDB leyó Parquet en una pasada.
+Las mediciones excluyen la preparación y la apertura. KSE tardó 12,87 s en abrir la base de taxis con proyecciones automáticas. En Criteo, reconstruir los índices y agregados de KSE desde columnas existentes tomó 546,61 s. El motor de referencia ejecutó cada consulta una vez sobre archivos Parquet.
 
 [Resultados y límites de V27](#kse-v27--62-consultas--62-queries) · [Prueba V8 de la ficha de LinkedIn](#measurements--mediciones) · [Evaluar KSE con tus datos y consultas](https://www.linkedin.com/in/fred-moya-espinoza/)
 
@@ -29,24 +29,47 @@ I built **KSE**, a columnar database engine designed to run analytical queries o
 
 KSE stores data by column in its own `.kpu` file format and supports T-SQL queries. It can run alongside existing systems as an analytics *sidecar* for a data warehouse or data mart.
 
-**KSE V27 is running in the test environment.** All 62 results matched their references. On the two public datasets below, DuckDB also returned all 40 expected results.
+**KSE V27 is running in the test environment.** All 62 queries returned the expected results. The table shows measurements taken before deployment on two public datasets.
 
 **Time for 20 queries per dataset with the database open**
 
-| Data source | Records | KSE V27 | DuckDB 1.4.4 |
+| Data source | Records | KSE V27 | Reference |
 | --- | ---: | ---: | ---: |
 | [Criteo · ad impressions](https://huggingface.co/datasets/criteo/CriteoClickLogs) | 4,373,472,329 | **1 min 21 s** | 37 min 39 s |
 | [New York City · yellow taxi trips](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) | 48,722,602 | **17.8 ms** | 2220.4 ms |
 
-On Criteo, KSE used 110.40 CPU seconds and reached 48.88 MiB of resident memory. DuckDB used 2400.87 CPU seconds and reached 7543.36 MiB.
+Compared with the same reference engine, KSE used **95.4% less CPU time and 99.4% less peak memory** on Criteo. On the taxi data, the reductions were **99.8% and 88.6%**, respectively.
 
-The table excludes preparation and opening. KSE opened the taxi database with automatic projections in 12.87 s. Rebuilding Criteo indexes and aggregates from existing columns took KSE 546.61 s. DuckDB read Parquet in a single pass.
+Measurements exclude preparation and opening. KSE took 12.87 s to open the taxi database with automatic projections. Rebuilding KSE’s Criteo indexes and aggregates from existing columns took 546.61 s. The reference engine ran each query once on Parquet files.
 
 [V27 results and limitations](#kse-v27--62-consultas--62-queries) · [V8 test from the LinkedIn fact sheet](#measurements--mediciones) · [Evaluate KSE with your data and queries](https://www.linkedin.com/in/fred-moya-espinoza/)
 
 ---
 
 ## KSE V27 · 62 consultas / 62 queries
+
+**ES** · Frente a V24, V27 fue más rápida en 29 consultas y más lenta en 33. El tiempo total bajó un 6,61 % gracias a una consulta de Criteo (Q14). Las otras 61 juntas tardaron un 0,08 % más.
+
+**EN** · V27 was faster than V24 on 29 queries and slower on 33. One Criteo query (Q14) drove the 6.61% drop in total time. The other 61 queries together took 0.08% longer.
+
+<details>
+<summary>Método, motores de referencia y resultados por consulta / Method, reference engines and per-query results</summary>
+
+**ES** · La referencia de la tabla inicial es DuckDB 1.4.4. Ambos motores devolvieron los 40 resultados esperados. En Criteo, KSE usó 110,40 s de CPU y alcanzó un pico de 48,88 MiB de memoria residente, frente a 2400,87 s y 7543,36 MiB. Los totales que incluyen también a ClickHouse abarcan 19 consultas de Criteo porque ese motor no completó Q19.
+
+**EN** · The opening table uses DuckDB 1.4.4 as the reference. Both engines returned all 40 expected results. On Criteo, KSE used 110.40 CPU seconds and peaked at 48.88 MiB of resident memory, compared with 2400.87 seconds and 7543.36 MiB. Totals that also include ClickHouse cover 19 Criteo queries because that engine did not complete Q19.
+
+**Variantes de KSE / KSE variants** · 62/62 resultados exactos por versión / 62/62 correct results per version
+
+Cada celda compara V24 con la variante de su misma ronda. Solo V27 se activó en el servidor de pruebas. Cada total suma las medianas por consulta.
+
+Each cell compares V24 with the variant tested in the same round. Only V27 of the three variants was activated on the test server. Totals sum per-query medians.
+
+| Variante / Variant | TPC-H SF1 · 22 (ms) | NYC · 20 (ms) | Criteo · 20 (s) |
+| --- | ---: | ---: | ---: |
+| V24 → V25 | 986.97 → 993.94 | 24.19 → 21.12 | 87.27 → 89.61 |
+| V24 → V26 | 1006.85 → 990.41 | 24.12 → 18.42 | 87.42 → 81.02 |
+| V24 → V27 | 998.52 → 942.63 | 23.96 → 17.76 | 86.84 → 81.09 |
 
 **ES** · Frente a V24, V27 redujo la mediana de tiempo en 29 consultas, el tiempo de CPU en 27 y el pico de RSS en 58. Tardó más en 33. De las 21 pérdidas históricas frente a V21, se reprodujeron 9 en V24. V27 igualó o superó a V21 en 12 de las 21, incluidas 5 de las que se reprodujeron.
 
@@ -55,9 +78,6 @@ The table excludes preparation and opening. KSE opened the taxi database with au
 **ES** · De las 21 consultas señaladas, 14 fueron más rápidas frente a V24. El cambio de tiempo total se concentró en Q14 de Criteo. Si se excluye esa consulta, el tiempo de las otras 61 aumentó un 0,077 % y el tiempo de CPU un 1,29 %. Las siete consultas señaladas que siguieron por encima de V24 fueron Q01, Q08, Q10 y Q12 de TPC-H y Q07, Q15 y Q20 de Criteo. Se volvió a comprobar el ejecutable activo después del despliegue. Las tablas muestran las mediciones previas a la activación.
 
 **EN** · Of the 21 queries under review, 14 ran faster than on V24. Criteo Q14 accounted for most of the overall change. Excluding it, elapsed time across the other 61 queries increased by 0.077% and CPU time by 1.29%. Seven flagged queries remained slower than on V24. These were TPC-H Q01, Q08, Q10 and Q12 and Criteo Q07, Q15 and Q20. The active executable was verified after deployment. The tables show measurements taken before activation.
-
-<details>
-<summary>Método, motores de referencia y resultados por consulta / Method, reference engines and per-query results</summary>
 
 **ES** · Consultas en las que KSE registró menos tiempo, CPU y RSS a la vez, entre las que coincidieron con la referencia en ambos motores.
 
