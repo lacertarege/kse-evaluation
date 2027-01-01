@@ -4,68 +4,72 @@
 
 ## Español
 
-[Resultados de KSE V21 en 62 consultas](#kse-v21--62-consultas--62-queries) · Las tablas introductorias corresponden a la prueba anterior con V8.
-
 Desarrollé **KSE**, un motor de bases de datos columnar diseñado para ejecutar consultas analíticas sobre grandes volúmenes de datos con mayor rapidez y menor consumo de CPU y memoria.
 
 KSE almacena los datos por columnas en archivos de formato propio (`.kpu`) y permite consultarlos con T-SQL. Puede funcionar junto a los sistemas existentes como motor analítico complementario (*sidecar*) para construir un *data warehouse* o un *data mart*.
 
-Comparé KSE con otro motor de bases de datos en el mismo servidor, usando dos conjuntos de datos públicos. **Ambos respondieron correctamente las 40 consultas.**
+**KSE V21 está activo en el entorno de pruebas.** En la evaluación interna, sus 62 consultas dieron los resultados esperados. Para 40 de ellas usé datos públicos descargados de Criteo y de la ciudad de Nueva York. KSE y el motor de referencia coincidieron en las 40.
 
-**Tiempo para repetir las 20 consultas de cada prueba**
+**Tiempo de las 20 consultas de cada conjunto con la base abierta**
 
-| Fuente de los datos | Registros | KSE | Referencia |
+| Fuente de los datos | Registros | KSE V21 | Referencia |
 |---|---:|---:|---:|
-| [Criteo · anuncios mostrados](https://huggingface.co/datasets/criteo/CriteoClickLogs) | 4.373.472.329 | **38 segundos** | 4 min 4 s |
-| [Ciudad de Nueva York · viajes en taxi amarillo](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) | 48.722.602 | **27 milisegundos** | 286 milisegundos |
+| [Criteo · anuncios mostrados](https://huggingface.co/datasets/criteo/CriteoClickLogs) | 4.373.472.329 | **1 min 28 s** | 35 min 5 s |
+| [Ciudad de Nueva York · viajes en taxi amarillo](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) | 48.722.602 | **27,7 ms** | 2.232 ms |
 
-En ambas pruebas, KSE redujo en **más del 90 %** tanto el tiempo de CPU como el pico de memoria del proceso frente al motor de referencia.
+Frente al mismo motor de referencia, KSE redujo **el tiempo de CPU en un 94,9 % y el pico de memoria en un 99,3 %** con Criteo. Con taxis, las reducciones fueron del **99,7 % y del 87,4 %**, respectivamente.
 
-La comparación parte de una base abierta y datos ya preparados, lo que requiere tiempo y espacio. Al incluir la apertura y la primera ejecución con los datos de taxis, **el motor de referencia fue más rápido**.
+Estos tiempos excluyen la preparación y la apertura. KSE tardó **20 segundos en abrir la base de taxis**. En Criteo, KSE usó índices y cálculos previos que tardaron 9 minutos en reconstruirse. El motor de referencia ejecutó cada consulta una vez sobre archivos Parquet.
 
-Pruebas internas de una versión en desarrollo. [Ver motores y mediciones](#measurements--mediciones) · [Hablemos de cómo evaluar KSE con tus propios datos y consultas](https://www.linkedin.com/in/fred-moya-espinoza/).
+[Resultados y límites de V21](#kse-v21--62-consultas--62-queries) · [Prueba V8 de la ficha de LinkedIn](#measurements--mediciones) · [Evaluar KSE con tus datos y consultas](https://www.linkedin.com/in/fred-moya-espinoza/)
 
 ## English
-
-[KSE V21 results across 62 queries](#kse-v21--62-consultas--62-queries) · The introductory tables cover the earlier V8 test.
 
 I built **KSE**, a columnar database engine designed to run analytical queries on large datasets faster while using less CPU time and memory.
 
 KSE stores data by column in its own `.kpu` file format and supports T-SQL queries. It can run alongside existing systems as an analytics *sidecar* for a data warehouse or data mart.
 
-I compared KSE with another database engine on the same server using two public datasets. **Both returned correct results for all 40 queries.**
+**KSE V21 is running in the test environment.** All 62 queries returned the expected results in our internal evaluation. For 40 of them I used public data downloaded from Criteo and the City of New York. KSE and the reference engine agreed on all 40.
 
-**Time to rerun each set of 20 queries**
+**Time for 20 queries per dataset with the database open**
 
-| Data source | Records | KSE | Reference |
+| Data source | Records | KSE V21 | Reference |
 |---|---:|---:|---:|
-| [Criteo · ad impressions](https://huggingface.co/datasets/criteo/CriteoClickLogs) | 4,373,472,329 | **38 seconds** | 4 min 4 s |
-| [New York City · yellow taxi trips](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) | 48,722,602 | **27 milliseconds** | 286 milliseconds |
+| [Criteo · ad impressions](https://huggingface.co/datasets/criteo/CriteoClickLogs) | 4,373,472,329 | **1 min 28 s** | 35 min 5 s |
+| [New York City · yellow taxi trips](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) | 48,722,602 | **27.7 ms** | 2,232 ms |
 
-On both workloads, KSE reduced CPU time and peak process memory by **more than 90% each** compared with the reference engine.
+Compared with the same reference engine, KSE used **94.9% less CPU time and 99.3% less peak memory** on Criteo. On NYC taxi data, the reductions were **99.7% and 87.4%**, respectively.
 
-These gains came from repeating queries with the data prepared and the database open. Preparation takes time and storage. On the New York data, **the reference engine was faster** when the comparison included opening the database and running the first set of queries.
+These times exclude preparation and opening. KSE took **20 seconds to open the taxi database**. On Criteo, KSE used indexes and precomputed aggregates that took 9 minutes to rebuild. The reference engine ran each query once on Parquet files.
 
-Internal tests of a development build. [Engines and results](#measurements--mediciones) · [Discuss an evaluation with your own data and queries](https://www.linkedin.com/in/fred-moya-espinoza/).
+[V21 results and limitations](#kse-v21--62-consultas--62-queries) · [V8 test from the LinkedIn fact sheet](#measurements--mediciones) · [Evaluate KSE with your data and queries](https://www.linkedin.com/in/fred-moya-espinoza/)
 
 ---
 
 ## KSE V21 · 62 consultas / 62 queries
 
-**ES** · KSE V21 coincidió con las 62 referencias. Frente a V19, 36 consultas fueron más rápidas y 26 más lentas. En Q20 de la prueba basada en TPC-H SF1, la mediana bajó de 44.4678 a 31.8115 ms. De 33 consultas que antes habían empeorado frente a V16, 21 igualaron o superaron su tiempo. Solo 17 de esas pérdidas se reprodujeron en V19 y 10 de las repetidas se recuperaron.
+**ES** · Frente a V19, V21 respondió más rápido en 36 consultas y más lento en 26. En taxis, el tiempo total bajó de 36,02 a 27,73 ms y el pico de memoria subió de 33,82 a 33,90 MiB. Tras el despliegue verifiqué el ejecutable activo y repetí con éxito las 40 consultas de datos públicos y las 22 derivadas de TPC-H. Los tiempos son de la evaluación previa.
 
-En las consultas con salida equivalente, V21 registró menor tiempo, CPU y pico de memoria en 56 de 56 frente a ClickHouse y en 57 de 57 frente a DuckDB. En SF1, cuatro consultas de ambos motores difirieron en los decimales y una en el encabezado. Frente a V19, V21 redujo el tiempo de CPU en 38 consultas y el pico de memoria en 27.
-
-**EN** · KSE V21 matched all 62 reference outputs. Compared with V19, 36 queries were faster and 26 slower. Median latency for Q20 in the TPC-H-derived SF1 workload fell from 44.4678 to 31.8115 ms. Of 33 previous regressions against V16, 21 matched or beat V16. Only 17 of those regressions recurred on V19 and 10 of the recurring ones recovered.
-
-Among matching outputs, V21 used less elapsed time, CPU time and peak memory on 56 of 56 queries against ClickHouse and 57 of 57 against DuckDB. For both competitors, four SF1 queries differed in decimal results and one in column names. Compared with V19, V21 reduced CPU time on 38 queries and peak memory on 27.
+**EN** · V21 was faster than V19 on 36 queries and slower on 26. On NYC taxis, total query time fell from 36.02 to 27.73 ms and peak memory rose from 33.82 to 33.90 MiB. After deployment, I verified that the active executable matched the tested build and successfully reran the 40 public-data queries and the 22 queries derived from TPC-H. Timings come from the pre-deployment evaluation.
 
 <details>
-<summary>Tiempos, CPU, memoria y exactitud / Latency, CPU, memory and correctness</summary>
+<summary>Método, motores de referencia y resultados por consulta / Method, reference engines and per-query results</summary>
 
-**ES** · Los totales incluyen únicamente las consultas en las que todos los motores coincidieron con la referencia. Se suman medianas por consulta y se muestra el mayor pico de memoria residente. La columna de exactitud cubre el conjunto completo. Las cifras anteriores de V8 corresponden a otra prueba de consultas repetidas.
+**ES** · La tabla inicial compara V21 con DuckDB 1.4.4 en las 20 consultas de cada conjunto. En Criteo, la suma de las medianas de V21 fue 87,825 s frente a 2.105,165 s en la única ejecución de DuckDB. El tiempo de CPU fue de 127,333 frente a 2.476,421 s y el pico de memoria de 49,82 frente a 7.546,32 MiB. La tabla de tres motores excluye Q19 de Criteo porque ClickHouse no pudo ejecutarla.
 
-**EN** · Totals include only queries where all engines matched the reference. They sum per-query medians and report the highest peak resident memory. The exact count covers the full set. The V8 figures above come from a separate repeated-query run.
+**EN** · The opening table compares V21 with DuckDB 1.4.4 on all 20 queries per dataset. On Criteo, the sum of V21 query medians was 87.825 s versus 2,105.165 s for DuckDB’s single run. CPU time was 127.333 versus 2,476.421 s and peak memory was 49.82 versus 7,546.32 MiB. The three-engine table excludes Criteo Q19 because ClickHouse could not run it.
+
+**ES** · En las consultas con salida equivalente, V21 registró menor tiempo, CPU y pico de memoria en 56 de 56 frente a ClickHouse y en 57 de 57 frente a DuckDB. En SF1, cuatro consultas de ambos motores difirieron en los decimales y una en el encabezado. Frente a V19, V21 redujo el tiempo de CPU en 38 consultas y el pico de memoria en 27.
+
+**EN** · Among matching outputs, V21 used less elapsed time, CPU time and peak memory on 56 of 56 queries against ClickHouse and 57 of 57 against DuckDB. For both competitors, four SF1 queries differed in decimal results and one in column names. Compared with V19, V21 reduced CPU time on 38 queries and peak memory on 27.
+
+**ES** · En las 33 consultas que antes empeoraron frente a V16, 21 recuperaron el tiempo de V16 o lo mejoraron. Solo 17 pérdidas se repitieron en V19 y V21 recuperó 10 de esas 17. La consulta Q11 de Criteo tardó 2,67 s en V19, 10,12 s en la candidata V20 y 2,56 s en V21. En Q20 de TPC-H, la mediana bajó de 44,47 ms en V19 a 31,81 ms en V21.
+
+**EN** · Of the 33 queries that had slowed down relative to V16, 21 matched or beat V16. Only 17 slowdowns recurred on V19 and V21 recovered 10 of those 17. Criteo Q11 took 2.67 s on V19, 10.12 s on the V20 candidate and 2.56 s on V21. For TPC-H Q20, the median fell from 44.47 ms on V19 to 31.81 ms on V21.
+
+**ES** · La tabla siguiente suma las medianas de tiempo y CPU por consulta y muestra el mayor pico de memoria residente entre las medianas por consulta. Solo incluye las consultas en las que los tres motores coincidieron con la referencia. La exactitud se calcula sobre el conjunto completo.
+
+**EN** · The table below sums median elapsed and CPU times per query and reports the highest per-query median peak resident memory. Totals include only queries where all three engines matched the reference. Accuracy covers the full set.
 
 | Data | Motor / Engine | Exactas / Exact | Comparadas / Compared | ms | CPU ms | RSS MiB |
 |---|---|---:|---:|---:|---:|---:|
@@ -172,9 +176,11 @@ Among matching outputs, V21 used less elapsed time, CPU time and peak memory on 
 ## Measurements / Mediciones
 
 <details>
-<summary>Comparación completa y motor de referencia / Full comparison and reference engine</summary>
+<summary>V8 · Prueba anterior de la ficha de LinkedIn / Earlier LinkedIn fact sheet test</summary>
 
-**Referencia / Reference** · DuckDB 1.4.4. La tabla inicial compara KSE con DuckDB en las 20 consultas de cada conjunto. / The summary compares KSE with DuckDB on all 20 queries per dataset.
+**ES** · La ficha de LinkedIn recoge otra prueba, con V8 en un servidor distinto. Al repetir las 20 consultas de Criteo con la base abierta, KSE tardó 38 s frente a 4 min 4 s de DuckDB 1.4.4. En taxis fueron 27 ms y 286 ms. Al incluir la apertura y la primera ejecución en taxis, DuckDB fue más rápido.
+
+**EN** · The LinkedIn fact sheet covers a separate V8 test on a different server. With the database open, the 20 repeated Criteo queries took 38 s on KSE and 4 min 4 s on DuckDB 1.4.4. The NYC taxi queries took 27 ms and 286 ms. DuckDB was faster on NYC when including opening and the first run.
 
 **ES** · En la prueba de Criteo, KSE fue más rápido en 17 de 20 consultas. DuckDB ganó en Q05, Q08 y Q20. Q09 sumó el 53 % del tiempo de DuckDB. Al excluirla, la relación de tiempos pasa de 6,36 a 2,99 veces a favor de KSE. El motor aprovechó cálculos previos. Preparar esas estructuras en otra máquina añadió 510,14 segundos y aumentó el archivo de 93,03 a 109,32 GB.
 
@@ -294,7 +300,7 @@ Among matching outputs, V21 used less elapsed time, CPU time and peak memory on 
 ## SQL
 
 <details>
-<summary>Cómo leer las tablas y las consultas / How to read the query tables</summary>
+<summary>SQL de taxis y Criteo · Tiempos de V8 / NYC and Criteo SQL · V8 timings</summary>
 
 **EN** · Expand either dataset for per-query timings and the executed statements. Explanatory comments are omitted. Time columns are milliseconds. A dash marks the failed query. Output rows count returned records, not input rows scanned.
 
@@ -306,7 +312,7 @@ Among matching outputs, V21 used less elapsed time, CPU time and peak memory on 
 </details>
 
 <details>
-<summary>NYC · 20 queries / 20 consultas · ms</summary>
+<summary>NYC · 20 queries / 20 consultas · V8 · ms</summary>
 
 | SQL | Rows / Filas | KSE 1 | DuckDB 1 | ClickHouse 1 | KSE ↻ | DuckDB ↻ | ClickHouse ↻ |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -456,7 +462,7 @@ SELECT pickup_date, COUNT(*) AS n, SUM(fare_cents) AS centavos FROM taxis_2025 W
 </details>
 
 <details>
-<summary>Criteo · 20 queries / 20 consultas · ms</summary>
+<summary>Criteo · 20 queries / 20 consultas · V8 · ms</summary>
 
 | SQL | Rows / Filas | KSE 1 | DuckDB 1 | ClickHouse 1 | KSE ↻ | DuckDB ↻ | ClickHouse ↻ |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -755,11 +761,11 @@ LIMIT 100;
 ## Concurrency / Concurrencia
 
 <details>
-<summary>Prueba separada con datos generados, citada en LinkedIn / Separate test with generated data</summary>
+<summary>Prueba separada de concurrencia con datos generados / Separate concurrency test with generated data</summary>
 
-**EN** · This is the separate workload cited on LinkedIn. It used generated taxi-style data with 265 zones and four integer fields. The two successive versions contained 530,000 and 532,650 rows. Each engine returned **46,080 correct responses** across the two scenarios. KSE used less than half the peak container memory and at least 45% less execution CPU time, with higher write volume.
+**EN** · This separate test used generated taxi-style data with 265 zones and four integer fields. The two successive versions contained 530,000 and 532,650 rows. Each engine returned **46,080 correct responses** across the two scenarios (23,040 per scenario). KSE used less than half the peak container memory and at least 45% less execution CPU time, with higher write volume.
 
-**ES** · Esta es la prueba de concurrencia citada en LinkedIn. Usó datos generados con un esquema de taxis, 265 zonas y cuatro campos enteros. Las dos versiones sucesivas contenían 530.000 y 532.650 filas. Cada motor entregó **46.080 respuestas correctas** entre ambos escenarios. KSE usó menos de la mitad de memoria en el pico del contenedor y al menos un 45 % menos de tiempo de CPU en ejecución, con mayor volumen de escritura.
+**ES** · Esta prueba de concurrencia usó datos generados con un esquema de taxis, 265 zonas y cuatro campos enteros. Las dos versiones sucesivas contenían 530.000 y 532.650 filas. Cada motor entregó **46.080 respuestas correctas** entre ambos escenarios (23.040 por escenario). KSE usó menos de la mitad de memoria en el pico del contenedor y al menos un 45 % menos de tiempo de CPU en ejecución, con mayor volumen de escritura.
 
 | Metric / Métrica | KSE | DuckDB | KSE + load / con carga | DuckDB + load / con carga |
 |---|---:|---:|---:|---:|
