@@ -8,20 +8,20 @@ Desarrollé **KSE**, un motor de bases de datos columnar diseñado para ejecutar
 
 KSE almacena los datos por columnas en archivos de formato propio (`.kpu`) y permite consultarlos con T-SQL. Puede funcionar junto a los sistemas existentes como motor analítico complementario (*sidecar*) para construir un *data warehouse* o un *data mart*.
 
-**KSE V21 está activo en el entorno de pruebas.** En la evaluación interna, sus 62 consultas dieron los resultados esperados. Para 40 de ellas usé datos públicos descargados de Criteo y de la ciudad de Nueva York. KSE y el motor de referencia coincidieron en las 40.
+**KSE V24 está activo en el entorno de pruebas.** En la evaluación interna, sus 62 consultas dieron los resultados esperados. Para 40 de ellas usé datos públicos descargados de Criteo y de la ciudad de Nueva York. Al ejecutar esas 40 consultas en el mismo servidor, KSE y el motor de referencia dieron las mismas respuestas.
 
 **Tiempo de las 20 consultas de cada conjunto con la base abierta**
 
-| Fuente de los datos | Registros | KSE V21 | Referencia |
+| Fuente de los datos | Registros | KSE V24 | Referencia |
 |---|---:|---:|---:|
-| [Criteo · anuncios mostrados](https://huggingface.co/datasets/criteo/CriteoClickLogs) | 4.373.472.329 | **1 min 28 s** | 35 min 5 s |
-| [Ciudad de Nueva York · viajes en taxi amarillo](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) | 48.722.602 | **27,7 ms** | 2.232 ms |
+| [Criteo · anuncios mostrados](https://huggingface.co/datasets/criteo/CriteoClickLogs) | 4.373.472.329 | **1 min 27 s** | 38 min 25 s |
+| [Ciudad de Nueva York · viajes en taxi amarillo](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) | 48.722.602 | **24,2 ms** | 2.204 ms |
 
-Frente al mismo motor de referencia, KSE redujo **el tiempo de CPU en un 94,9 % y el pico de memoria en un 99,3 %** con Criteo. Con taxis, las reducciones fueron del **99,7 % y del 87,4 %**, respectivamente.
+Frente al mismo motor de referencia, KSE redujo **el tiempo de CPU en un 94,6 % y el pico de memoria en un 99,3 %** con Criteo. Con taxis, las reducciones fueron del **99,7 % y del 86,7 %**, respectivamente.
 
-Estos tiempos excluyen la preparación y la apertura. KSE tardó **20 segundos en abrir la base de taxis**. En Criteo, KSE usó índices y cálculos previos que tardaron 9 minutos en reconstruirse. El motor de referencia ejecutó cada consulta una vez sobre archivos Parquet.
+Los tiempos y el consumo de recursos excluyen la preparación y la apertura. KSE tardó **13 segundos en abrir la base de taxis**. En Criteo, KSE usó índices y cálculos previos que tardaron casi 9 minutos en reconstruirse. El motor de referencia ejecutó cada consulta una vez sobre archivos Parquet.
 
-[Resultados y límites de V21](#kse-v21--62-consultas--62-queries) · [Prueba V8 de la ficha de LinkedIn](#measurements--mediciones) · [Evaluar KSE con tus datos y consultas](https://www.linkedin.com/in/fred-moya-espinoza/)
+[Resultados y límites de V24](#kse-v24--62-consultas--62-queries) · [Prueba V8 de la ficha de LinkedIn](#measurements--mediciones) · [Evaluar KSE con tus datos y consultas](https://www.linkedin.com/in/fred-moya-espinoza/)
 
 ## English
 
@@ -29,145 +29,145 @@ I built **KSE**, a columnar database engine designed to run analytical queries o
 
 KSE stores data by column in its own `.kpu` file format and supports T-SQL queries. It can run alongside existing systems as an analytics *sidecar* for a data warehouse or data mart.
 
-**KSE V21 is running in the test environment.** All 62 queries returned the expected results in our internal evaluation. For 40 of them I used public data downloaded from Criteo and the City of New York. KSE and the reference engine agreed on all 40.
+**KSE V24 is running in the test environment.** All 62 queries returned the expected results in our internal evaluation. For 40 of them I used public data downloaded from Criteo and the City of New York. KSE and the reference engine returned the same answers for all 40 on the same server.
 
 **Time for 20 queries per dataset with the database open**
 
-| Data source | Records | KSE V21 | Reference |
+| Data source | Records | KSE V24 | Reference |
 |---|---:|---:|---:|
-| [Criteo · ad impressions](https://huggingface.co/datasets/criteo/CriteoClickLogs) | 4,373,472,329 | **1 min 28 s** | 35 min 5 s |
-| [New York City · yellow taxi trips](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) | 48,722,602 | **27.7 ms** | 2,232 ms |
+| [Criteo · ad impressions](https://huggingface.co/datasets/criteo/CriteoClickLogs) | 4,373,472,329 | **1 min 27 s** | 38 min 25 s |
+| [New York City · yellow taxi trips](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) | 48,722,602 | **24.2 ms** | 2,204 ms |
 
-Compared with the same reference engine, KSE used **94.9% less CPU time and 99.3% less peak memory** on Criteo. On NYC taxi data, the reductions were **99.7% and 87.4%**, respectively.
+Compared with the same reference engine, KSE used **94.6% less CPU time and 99.3% less peak memory** on Criteo. On NYC taxi data, the reductions were **99.7% and 86.7%**, respectively.
 
-These times exclude preparation and opening. KSE took **20 seconds to open the taxi database**. On Criteo, KSE used indexes and precomputed aggregates that took 9 minutes to rebuild. The reference engine ran each query once on Parquet files.
+Time and resource measurements exclude preparation and opening. KSE took **13 seconds to open the taxi database**. On Criteo, KSE used indexes and precomputed aggregates that took nearly 9 minutes to rebuild. The reference engine ran each query once on Parquet files.
 
-[V21 results and limitations](#kse-v21--62-consultas--62-queries) · [V8 test from the LinkedIn fact sheet](#measurements--mediciones) · [Evaluate KSE with your data and queries](https://www.linkedin.com/in/fred-moya-espinoza/)
+[V24 results and limitations](#kse-v24--62-consultas--62-queries) · [V8 test from the LinkedIn fact sheet](#measurements--mediciones) · [Evaluate KSE with your data and queries](https://www.linkedin.com/in/fred-moya-espinoza/)
 
 ---
 
-## KSE V21 · 62 consultas / 62 queries
+## KSE V24 · 62 consultas / 62 queries
 
-**ES** · Frente a V19, V21 respondió más rápido en 36 consultas y más lento en 26. En taxis, el tiempo total bajó de 36,02 a 27,73 ms y el pico de memoria subió de 33,82 a 33,90 MiB. Tras el despliegue verifiqué el ejecutable activo y repetí con éxito las 40 consultas de datos públicos y las 22 derivadas de TPC-H. Los tiempos son de la evaluación previa.
+**ES** · La consulta que identifica las 50 categorías más frecuentes en un día de Criteo pasó de 831 a 307 ms. Frente a V21, V24 fue más rápida en 41 consultas y más lenta en 21. La mediana del pico de memoria subió en las 62. Tras el despliegue verifiqué que el ejecutable activo coincidía con el evaluado y que las 62 respuestas seguían siendo correctas. La tabla resume las mediciones previas al despliegue.
 
-**EN** · V21 was faster than V19 on 36 queries and slower on 26. On NYC taxis, total query time fell from 36.02 to 27.73 ms and peak memory rose from 33.82 to 33.90 MiB. After deployment, I verified that the active executable matched the tested build and successfully reran the 40 public-data queries and the 22 queries derived from TPC-H. Timings come from the pre-deployment evaluation.
+**EN** · The query that finds the 50 most frequent categories in one day of Criteo data fell from 831 to 307 ms. Compared with V21, V24 was faster on 41 queries and slower on 21. Median peak memory rose on all 62. After deployment I verified that the active executable matched the tested build and all 62 answers remained correct. The table summarizes the pre-deployment measurements.
 
 <details>
 <summary>Método, motores de referencia y resultados por consulta / Method, reference engines and per-query results</summary>
 
-**ES** · La tabla inicial compara V21 con DuckDB 1.4.4 en las 20 consultas de cada conjunto. En Criteo, la suma de las medianas de V21 fue 87,825 s frente a 2.105,165 s en la única ejecución de DuckDB. El tiempo de CPU fue de 127,333 frente a 2.476,421 s y el pico de memoria de 49,82 frente a 7.546,32 MiB. La tabla de tres motores excluye Q19 de Criteo porque ClickHouse no pudo ejecutarla.
+**ES** · El resumen compara V24 con DuckDB 1.4.4 en las 20 consultas de cada conjunto. Para Criteo, el tiempo de las consultas fue de 87,284 frente a 2.305,132 s, el tiempo de CPU de 127,564 frente a 2.380,883 s y el pico de memoria de 49,93 frente a 7.561,72 MiB. La tabla de tres motores excluye Q19 de Criteo porque ClickHouse no pudo ejecutarla.
 
-**EN** · The opening table compares V21 with DuckDB 1.4.4 on all 20 queries per dataset. On Criteo, the sum of V21 query medians was 87.825 s versus 2,105.165 s for DuckDB’s single run. CPU time was 127.333 versus 2,476.421 s and peak memory was 49.82 versus 7,546.32 MiB. The three-engine table excludes Criteo Q19 because ClickHouse could not run it.
+**EN** · The summary compares V24 with DuckDB 1.4.4 on all 20 queries per dataset. On Criteo, elapsed time was 87.284 versus 2,305.132 s, CPU time was 127.564 versus 2,380.883 s and peak memory was 49.93 versus 7,561.72 MiB. The three-engine table excludes Criteo Q19 because ClickHouse could not run it.
 
-**ES** · En las consultas con salida equivalente, V21 registró menor tiempo, CPU y pico de memoria en 56 de 56 frente a ClickHouse y en 57 de 57 frente a DuckDB. En SF1, cuatro consultas de ambos motores difirieron en los decimales y una en el encabezado. Frente a V19, V21 redujo el tiempo de CPU en 38 consultas y el pico de memoria en 27.
+**ES** · Entre los resultados equivalentes, V24 registró menos tiempo, CPU y memoria en 56 de 56 consultas frente a ClickHouse y 57 de 57 frente a DuckDB. En SF1 se excluyeron cinco resultados de cada motor por diferencias en decimales o encabezados. Frente a V21, el tiempo de CPU bajó en 40 consultas. El pico de memoria en las consultas de taxis pasó de 33,89 a 36,17 MiB. Las 12 consultas que habían perdido velocidad frente a V16 fueron más rápidas en V24 que en V16 y V21. Al repetir V21, solo se reprodujeron seis de esas pérdidas.
 
-**EN** · Among matching outputs, V21 used less elapsed time, CPU time and peak memory on 56 of 56 queries against ClickHouse and 57 of 57 against DuckDB. For both competitors, four SF1 queries differed in decimal results and one in column names. Compared with V19, V21 reduced CPU time on 38 queries and peak memory on 27.
+**EN** · For matching results, V24 used less elapsed time, CPU time and memory on 56 of 56 queries against ClickHouse and 57 of 57 against DuckDB. Five SF1 results per engine were excluded because of decimal or column name differences. Compared with V21, CPU time fell on 40 queries. Peak memory during taxi queries rose from 33.89 to 36.17 MiB. All 12 queries that had slowed down relative to V16 were faster on V24 than on V16 and V21. Only six of those slowdowns recurred when V21 was retested.
 
-**ES** · En las 33 consultas que antes empeoraron frente a V16, 21 recuperaron el tiempo de V16 o lo mejoraron. Solo 17 pérdidas se repitieron en V19 y V21 recuperó 10 de esas 17. La consulta Q11 de Criteo tardó 2,67 s en V19, 10,12 s en la candidata V20 y 2,56 s en V21. En Q20 de TPC-H, la mediana bajó de 44,47 ms en V19 a 31,81 ms en V21.
+**ES** · Con proyecciones automáticas, la mediana de apertura de taxis pasó de 19,99 a 12,97 s frente a V21. Durante la apertura, el tiempo de CPU pasó de 22,14 a 22,04 s y el pico de memoria de 111,08 a 120,52 MiB. Con las cuatro proyecciones fijas del entorno desplegado, las seis aperturas por versión no mostraron una diferencia concluyente (13,416 frente a 13,408 s). El tiempo de CPU subió de 9,00 a 10,32 s. Las 240 respuestas fueron correctas. En otra ronda, la candidata V22 abrió la base en 19,52 s frente a 19,98 s de V21, con mayor consumo de CPU y memoria.
 
-**EN** · Of the 33 queries that had slowed down relative to V16, 21 matched or beat V16. Only 17 slowdowns recurred on V19 and V21 recovered 10 of those 17. Criteo Q11 took 2.67 s on V19, 10.12 s on the V20 candidate and 2.56 s on V21. For TPC-H Q20, the median fell from 44.47 ms on V19 to 31.81 ms on V21.
+**EN** · With automatic projections, median taxi database opening time fell from 19.99 s on V21 to 12.97 s on V24. During opening, CPU time went from 22.14 to 22.04 s and peak memory from 111.08 to 120.52 MiB. With the four fixed projections used in the deployed environment, six openings per version showed no conclusive difference (13.416 versus 13.408 s). CPU time rose from 9.00 to 10.32 s. All 240 responses were correct. In a separate run, the V22 candidate opened the database in 19.52 s versus 19.98 s for V21, with higher CPU and memory use.
 
-**ES** · La tabla siguiente suma las medianas de tiempo y CPU por consulta y muestra el mayor pico de memoria residente entre las medianas por consulta. Solo incluye las consultas en las que los tres motores coincidieron con la referencia. La exactitud se calcula sobre el conjunto completo.
+**ES** · Los totales suman las medianas de cada consulta. Para la memoria se toma el mayor de los picos medianos por consulta. La tabla incluye solo resultados coincidentes en los tres motores. La columna de exactitud cubre el conjunto completo.
 
-**EN** · The table below sums median elapsed and CPU times per query and reports the highest per-query median peak resident memory. Totals include only queries where all three engines matched the reference. Accuracy covers the full set.
+**EN** · Totals sum per-query medians. Memory is the highest per-query median peak resident memory. Totals include only queries where all three engines matched the reference. Accuracy covers the full set.
 
 | Data | Motor / Engine | Exactas / Exact | Comparadas / Compared | ms | CPU ms | RSS MiB |
 |---|---|---:|---:|---:|---:|---:|
-| SF1 | KSE V19 | 22/22 | 17 | 881.485 | 982.5213 | 260.8691 |
-| SF1 | KSE V21 | 22/22 | 17 | 884.9043 | 1005.7625 | 264.9785 |
-| SF1 | ClickHouse 25.8.33.6 | 17/22 | 17 | 8722.2627 | 32004.8493 | 4955.8555 |
-| SF1 | DuckDB 1.4.4 | 17/22 | 17 | 1223.3965 | 3657.5674 | 393.5391 |
-| NYC | KSE V19 | 20/20 | 20 | 36.0163 | 32.5258 | 33.8184 |
-| NYC | KSE V21 | 20/20 | 20 | 27.7271 | 24.1446 | 33.8984 |
-| NYC | ClickHouse 25.8.33.6 | 20/20 | 20 | 2524.5834 | 8884.7163 | 754.2891 |
-| NYC | DuckDB 1.4.4 | 20/20 | 20 | 2232.1594 | 7785.6401 | 269.7031 |
-| Criteo | KSE V19 | 20/20 | 19 | 88552.3684 | 130583.005 | 52.5547 |
-| Criteo | KSE V21 | 20/20 | 19 | 87812.551 | 127322.8053 | 49.8164 |
-| Criteo | ClickHouse 25.8.33.6 | 19/20 | 19 | 905312.0288 | 2239162.0774 | 4870.1602 |
-| Criteo | DuckDB 1.4.4 | 20/20 | 19 | 2092131.4913 | 2470528.823 | 7546.3242 |
+| SF1 | KSE V21 | 22/22 | 17 | 835.042 | 939.2415 | 265.6504 |
+| SF1 | KSE V24 | 22/22 | 17 | 809.2458 | 910.3369 | 265.8398 |
+| SF1 | ClickHouse 25.8.33.6 | 17/22 | 17 | 8740.3624 | 31910.2487 | 4973.4805 |
+| SF1 | DuckDB 1.4.4 | 17/22 | 17 | 1213.276 | 3608.4163 | 399.043 |
+| NYC | KSE V21 | 20/20 | 20 | 27.8752 | 24.345 | 33.8906 |
+| NYC | KSE V24 | 20/20 | 20 | 24.1624 | 20.7638 | 36.168 |
+| NYC | ClickHouse 25.8.33.6 | 20/20 | 20 | 2503.7147 | 8837.2388 | 758.4375 |
+| NYC | DuckDB 1.4.4 | 20/20 | 20 | 2203.5728 | 7766.5931 | 270.9336 |
+| Criteo | KSE V21 | 20/20 | 19 | 87864.819 | 127684.2666 | 49.8398 |
+| Criteo | KSE V24 | 20/20 | 19 | 87272.8716 | 127554.5118 | 49.9258 |
+| Criteo | ClickHouse 25.8.33.6 | 19/20 | 19 | 900083.6897 | 2246998.5435 | 4879.9453 |
+| Criteo | DuckDB 1.4.4 | 20/20 | 19 | 2291983.7387 | 2374924.6933 | 7561.7188 |
 
-**Criteo sin Q09 / excluding Q09** · 18 SQL · KSE V19 88548.9985 ms · KSE V21 87808.7124 ms · ClickHouse 25.8.33.6 476250.2784 ms · DuckDB 1.4.4 1659219.5989 ms
+**Criteo sin Q09 / excluding Q09** · 18 SQL · KSE V21 87861.4539 ms · KSE V24 87270.62 ms · ClickHouse 25.8.33.6 471493.6833 ms · DuckDB 1.4.4 1810625.3553 ms
 
-**Apertura / Opening · KSE V21** · SF1 2637.3783 ms · NYC 20043.8798 ms · Criteo 173.3557 ms
+**Apertura / Opening · KSE V24** · SF1 2323.1565 ms · NYC 12965.771 ms · Criteo 201.8105 ms
 
-**Reconstrucción de índices de Criteo / Criteo index rebuild** · 540.4 s · CPU 595.99 s · RSS 1302.207 MiB · KPU 109.32 GB
+**Reconstrucción de índices de Criteo / Criteo index rebuild** · 535.95 s · CPU 558.50 s · RSS 1305.64 MiB
 
-**ES** · Prueba interna en Oracle Linux 9.8, AMD EPYC 7J13, 32 GiB de RAM, procesos nativos con cuatro CPU lógicas en dos núcleos y límite de 12 GiB por proceso de prueba. SF1 y NYC usaron seis pasadas por versión de KSE y tres por rival, con tablas nativas en los otros motores. En Criteo se hicieron tres pasadas con KSE y una por rival, con MergeTree en ClickHouse y Parquet en DuckDB. Se rotó el orden de V16, V19 y V20 y luego se midió V21. También se alternaron V20 y V21 en SF1. Cada lote empezó después de abrir la base. Se usaron las sentencias originales de Criteo. ClickHouse rechazó Q19 con el código 48. KSE utilizó estructuras preparadas. La reconstrucción parte de columnas existentes. Los formatos, la apertura, la fragmentación y el número de pasadas limitan la comparación. Las consultas derivadas de TPC-H se validaron con resultados guardados de SQL Server. Prueba sin certificación del TPC.
+**ES** · Prueba interna en Oracle Linux 9.8 con un AMD EPYC 7J13 y 30,9 GiB de RAM visible para el sistema. Procesos nativos sin contenedores, con cuatro CPU lógicas en dos núcleos y un límite de 12 GiB por proceso de prueba. En SF1 y taxis se hicieron seis pasadas por versión de KSE y tres por rival con tablas nativas. En Criteo se hicieron tres por versión de KSE con archivos preparados y una por rival con MergeTree en ClickHouse y Parquet en DuckDB. El coste de reconstrucción parte de columnas existentes. La medición comenzó después de abrir la base. Los formatos y el número de pasadas limitan la comparación. ClickHouse rechazó Q19 de Criteo con el código 48. Para SF1 se usaron las variantes de SQL de cada motor y resultados guardados de SQL Server. Prueba derivada de TPC-H sin certificación del TPC.
 
-**EN** · Internal test on Oracle Linux 9.8, AMD EPYC 7J13 and 32 GiB RAM, with native processes on four logical CPUs across two cores and a 12 GiB limit per test process. SF1 and NYC used six passes per KSE version and three per competitor using native tables. Criteo used three passes for KSE and one each for ClickHouse on MergeTree and DuckDB on Parquet. V16, V19 and V20 ran in rotating order, followed by V21. SF1 also alternated V20 and V21. Timing started after opening. ClickHouse rejected the original Criteo Q19 with error 48. KSE used prepared structures. Rebuild costs start from existing columns. Formats, opening costs, fragmentation and repetition counts limit comparability. The TPC-H-derived queries were checked against saved SQL Server results. This is an unofficial workload.
+**EN** · Internal test on Oracle Linux 9.8 with an AMD EPYC 7J13 and 30.9 GiB of RAM visible to the OS. Native processes ran without containers on four logical CPUs across two cores with a 12 GiB limit per test process. SF1 and NYC used six passes per KSE version and three per competitor with native tables. Criteo used three passes per KSE version with prepared files and one per competitor with MergeTree on ClickHouse and Parquet on DuckDB. Rebuild costs start from existing columns. Timing began after opening. Formats and pass counts limit comparability. ClickHouse rejected Criteo Q19 with error 48. SF1 used engine-specific SQL variants and saved SQL Server results. This TPC-H-derived workload is not TPC certified.
 
 **ms / CPU ms / RSS MiB** · † Diferencia de resultado o encabezado / Output or header mismatch · — Error de ejecución / Execution error
 
-| SF1 | KSE V19 | KSE V21 | ClickHouse 25.8.33.6 | DuckDB 1.4.4 |
+| SF1 | KSE V21 | KSE V24 | ClickHouse 25.8.33.6 | DuckDB 1.4.4 |
 |---|---:|---:|---:|---:|
-| Q01 | 70.1119 / 128.6471 / 120.6836 | 70.7248 / 130.1174 / 120.5742 | 214.0014 / 817.4372 / 708.9609 † | 189.303 / 372.9407 / 124.0586 † |
-| Q02 | 22.0666 / 21.4587 / 128.8418 | 22.8394 / 22.1273 / 128.6484 | 84.7041 / 239.2864 / 840.9805 | 34.7162 / 68.6266 / 173.5352 |
-| Q03 | 70.2195 / 69.3798 / 150.7715 | 74.1575 / 73.2846 / 150.6367 | 195.1076 / 683.481 / 1151.5664 | 75.9501 / 164.889 / 187.1367 |
-| Q04 | 38.2641 / 37.6058 / 165.0762 | 50.1383 / 49.3529 / 164.9512 | 124.9233 / 466.9968 / 1133.375 | 84.68 / 174.0328 / 210.832 |
-| Q05 | 36.2097 / 35.6928 / 176.5254 | 41.5168 / 40.9327 / 176.4004 | 287.5236 / 1066.02 / 1489.1484 | 57.7081 / 166.8124 / 217.2617 |
-| Q06 | 9.0072 / 8.7005 / 176.5254 | 8.8201 / 8.4925 / 176.4004 | 60.5746 / 223.2991 / 1479.5352 | 17.56 / 65.5429 / 215.6641 |
-| Q07 | 33.8763 / 33.396 / 176.5879 | 31.292 / 30.819 / 176.4629 | 430.8348 / 1366.1906 / 1612.4648 | 50.8737 / 172.4315 / 225.1016 |
-| Q08 | 45.5762 / 44.9849 / 176.5879 | 25.1934 / 24.7621 / 176.4629 | 569.6434 / 2172.765 / 1741.9492 † | 55.0382 / 153.7565 / 235.9688 † |
-| Q09 | 129.2535 / 127.9888 / 183.5957 | 117.8187 / 116.6202 / 183.4707 | 833.5557 / 3169.6489 / 1948.5898 | 160.4297 / 558.9227 / 366.707 |
-| Q10 | 82.2496 / 134.7801 / 235.3105 | 86.6382 / 149.131 / 234.7246 | 175.3044 / 649.1164 / 1908.6719 | 111.2986 / 295.6153 / 365.9219 |
-| Q11 | 11.1122 / 10.3492 / 235.3105 | 11.2555 / 10.5007 / 234.7246 | 36.1839 / 106.341 / 1870.7734 | 18.0393 / 47.1852 / 363.0859 |
-| Q12 | 32.8091 / 32.1807 / 235.3105 | 33.3347 / 32.6656 / 234.7246 | 95.542 / 348.3016 / 1818.3633 | 44.6705 / 160.7423 / 362.8281 |
-| Q13 | 128.2853 / 195.898 / 259.873 | 145.1542 / 222.7534 / 261.3418 | 383.8189 / 1174.943 / 1793.2344 | 185.9774 / 622.2048 / 388.0195 |
-| Q14 | 24.5977 / 24.1406 / 259.873 | 21.8402 / 21.4006 / 261.3418 | 54.3441 / 189.5679 / 1693.4258 † | 27.8867 / 84.9063 / 388.0195 † |
-| Q15 | 20.6988 / 20.2745 / 259.873 | 20.5043 / 20.0597 / 261.3418 | 102.271 / 372.0509 / 1685.9219 | 27.5838 / 96.0144 / 388.082 |
-| Q16 | 40.8794 / 31.1264 / 259.873 | 40.5369 / 30.791 / 261.3418 | 53.973 / 92.8075 / 1613.7148 | 56.323 / 125.9837 / 393.5391 |
-| Q17 | 39.6996 / 36.6729 / 259.873 | 18.2649 / 15.5619 / 261.3418 | 189.884 / 703.7035 / 1472.832 † | 46.3488 / 162.9506 / 397.8398 † |
-| Q18 | 26.5982 / 26.036 / 259.873 | 26.7967 / 26.2867 / 261.3418 | 129.4736 / 434.9162 / 1443.1055 † | 193.6039 / 743.849 / 413.875 † |
-| Q19 | 27.7235 / 27.2565 / 260.8691 | 21.6421 / 21.1819 / 264.9785 | 172.5195 / 645.713 / 1362.9102 | 67.5733 / 205.5286 / 386.2305 |
-| Q20 | 44.4678 / 43.7491 / 260.8691 | 31.8115 / 31.1731 / 263.334 | 60.466 / 186.868 / 1304.6484 | 44.6799 / 150.3601 / 383.2305 |
-| Q21 | 127.3251 / 126.2175 / 260.8691 | 130.3157 / 129.1451 / 263.334 | 5556.1174 / 21001.2101 / 4952.6484 | 148.8574 / 495.3807 / 373.3164 |
-| Q22 | 27.0372 / 26.4669 / 260.8691 | 17.1285 / 16.7317 / 263.334 | 68.843 / 212.575 / 4955.8555 | 36.4756 / 87.2944 / 339.4297 |
+| Q01 | 70.1134 / 128.7217 / 120.5625 | 70.2271 / 128.9193 / 120.6133 | 215.5326 / 823.5072 / 719.293 † | 180.0687 / 370.0437 / 124.5508 † |
+| Q02 | 22.9437 / 22.3241 / 128.6523 | 22.5705 / 21.8776 / 128.791 | 94.5946 / 242.1391 / 845.7422 | 35.0413 / 66.7572 / 172.2148 |
+| Q03 | 67.4755 / 66.5374 / 150.6406 | 67.2613 / 66.3176 / 150.7793 | 200.3956 / 697.8505 / 1156.8633 | 74.0323 / 162.0272 / 185.5938 |
+| Q04 | 38.1642 / 37.5157 / 164.9492 | 32.6344 / 31.9704 / 165.0879 | 124.5703 / 446.7663 / 1192.5156 | 90.4638 / 165.432 / 209.9531 |
+| Q05 | 35.8463 / 35.2324 / 176.3984 | 36.5167 / 35.9125 / 176.5371 | 279.6968 / 1018.8736 / 1514.8789 | 56.8196 / 163.1941 / 217.2539 |
+| Q06 | 8.581 / 8.2229 / 176.3984 | 8.298 / 7.9692 / 176.5371 | 60.346 / 225.494 / 1476.6602 | 17.2998 / 64.36 / 217.332 |
+| Q07 | 31.5374 / 31.0567 / 176.4609 | 30.0504 / 29.5788 / 176.5371 | 430.7459 / 1382.5209 / 1510.0977 | 50.8671 / 171.1505 / 227.0312 |
+| Q08 | 24.7473 / 24.2925 / 176.4609 | 25.0885 / 24.6629 / 176.5996 | 632.2491 / 2424.6974 / 1729.9023 † | 56.2909 / 151.3592 / 238.7656 † |
+| Q09 | 111.9336 / 110.8273 / 183.4688 | 101.782 / 100.6932 / 183.6074 | 837.5249 / 3177.4159 / 1932.9922 | 154.7572 / 559.0963 / 366.832 |
+| Q10 | 81.3372 / 134.254 / 235.1797 | 81.9545 / 132.6717 / 235.3184 | 176.5358 / 640.2229 / 1939.8711 | 110.8306 / 289.0784 / 363.9336 |
+| Q11 | 11.076 / 10.3414 / 235.1797 | 11.0354 / 10.2771 / 235.3184 | 40.1513 / 110.4775 / 1788.957 | 17.2039 / 47.5624 / 358.6719 |
+| Q12 | 32.8791 / 32.2536 / 235.1797 | 32.9043 / 32.3041 / 235.3184 | 94.0119 / 343.5305 / 1729.4102 | 44.775 / 158.6795 / 358.4453 |
+| Q13 | 133.4342 / 203.6337 / 261.9219 | 129.9678 / 199.0135 / 262.0605 | 435.216 / 1283.9043 / 1699.0078 | 175.9613 / 599.49 / 360.9883 |
+| Q14 | 21.8566 / 21.4118 / 261.9219 | 23.64 / 23.205 / 262.0605 | 55.5721 / 194.5013 / 1602.7109 † | 27.9971 / 85.5351 / 350.8594 † |
+| Q15 | 19.3004 / 18.888 / 261.9219 | 17.0144 / 16.6183 / 262.0605 | 98.0576 / 351.2608 / 1510.0938 | 26.3966 / 93.8596 / 350.9219 |
+| Q16 | 40.2511 / 30.5395 / 261.9219 | 40.0517 / 30.6496 / 262.123 | 56.091 / 93.4473 / 1471.5508 | 58.3782 / 128.7986 / 358.2656 |
+| Q17 | 18.3978 / 15.6892 / 261.9219 | 18.2635 / 15.5106 / 262.123 | 197.0663 / 727.752 / 1365.5156 † | 44.9424 / 160.7722 / 362.875 † |
+| Q18 | 26.8116 / 26.2832 / 261.9219 | 27.7431 / 27.1935 / 262.123 | 151.5719 / 471.176 / 1302.7031 † | 191.1474 / 732.744 / 406.625 † |
+| Q19 | 21.2668 / 20.8011 / 265.6504 | 21.2003 / 20.7345 / 265.8398 | 169.883 / 637.0856 / 1276.9414 | 68.7791 / 204.8836 / 399.043 |
+| Q20 | 31.947 / 31.3381 / 265.6504 | 31.9553 / 31.3123 / 265.8398 | 59.6471 / 187.3987 / 1237.5664 | 48.0614 / 157.3549 / 398.5 |
+| Q21 | 130.0655 / 128.9037 / 263.7891 | 127.6852 / 126.4788 / 263.9902 | 5522.869 / 20905.0818 / 4958.1094 | 143.3467 / 488.9446 / 373.2266 |
+| Q22 | 17.003 / 16.5719 / 263.7891 | 16.3637 / 15.9576 / 263.9902 | 60.0255 / 166.779 / 4973.4805 | 40.262 / 87.7475 / 350.1133 |
 
-| NYC | KSE V19 | KSE V21 | ClickHouse 25.8.33.6 | DuckDB 1.4.4 |
+| NYC | KSE V21 | KSE V24 | ClickHouse 25.8.33.6 | DuckDB 1.4.4 |
 |---|---:|---:|---:|---:|
-| Q01 | 0.608 / 0.3714 / 32.5977 | 0.6518 / 0.4057 / 32.709 | 1.7447 / 1.9978 / 693.8281 | 3.4213 / 4.0728 / 43.6133 |
-| Q02 | 0.4306 / 0.2817 / 32.5977 | 0.4228 / 0.2649 / 32.709 | 337.8428 / 666.4498 / 704.7461 | 306.275 / 410.7166 / 216.2656 |
-| Q03 | 0.5106 / 0.3419 / 32.5977 | 0.4982 / 0.3494 / 32.7109 | 118.9684 / 453.6363 / 708.3789 | 89.7425 / 349.5571 / 217.0703 |
-| Q04 | 1.1823 / 1.0443 / 32.5977 | 1.1926 / 1.0406 / 32.7109 | 53.2721 / 189.6997 / 714.4492 | 235.9664 / 804.6937 / 262.9141 |
-| Q05 | 0.3742 / 0.2244 / 32.5977 | 0.3665 / 0.2126 / 32.7109 | 67.8958 / 250.5534 / 725.668 | 20.8379 / 79.7256 / 263.4102 |
-| Q06 | 0.9963 / 0.8555 / 32.5977 | 1.0257 / 0.8816 / 32.7109 | 110.7067 / 428.0492 / 726.8555 | 49.4546 / 192.9149 / 263.5625 |
-| Q07 | 0.308 / 0.1693 / 32.5977 | 0.27 / 0.122 / 32.7109 | 149.1939 / 558.0519 / 728.1836 | 12.1032 / 45.0466 / 264.1953 |
-| Q08 | 8.3041 / 8.0919 / 32.5977 | 8.3012 / 8.0809 / 32.7109 | 94.8362 / 249.8398 / 742.0508 | 203.9032 / 795.9449 / 264.2969 |
-| Q09 | 3.9982 / 3.8109 / 32.5977 | 0.9701 / 0.8018 / 32.7109 | 6.8919 / 15.2874 / 742.1797 | 5.6233 / 19.6394 / 264.0352 |
-| Q10 | 0.8456 / 0.6948 / 32.6602 | 0.8195 / 0.664 / 32.7109 | 160.4993 / 598.0772 / 744.8398 | 231.4735 / 905.0599 / 265.3672 |
-| Q11 | 0.4011 / 0.2475 / 32.6602 | 0.3909 / 0.2391 / 32.7109 | 172.9531 / 671.5854 / 744.2383 | 163.3973 / 641.6205 / 265.5 |
-| Q12 | 0.4031 / 0.2595 / 32.6602 | 0.4062 / 0.2512 / 32.7109 | 163.3766 / 633.3318 / 744.1445 | 128.2176 / 503.3629 / 265.5547 |
-| Q13 | 1.4878 / 1.33 / 32.6602 | 1.5137 / 1.3443 / 32.7109 | 179.4198 / 693.8291 / 745.6523 | 143.2466 / 557.6263 / 265.5977 |
-| Q14 | 0.425 / 0.2722 / 32.6602 | 0.4229 / 0.2701 / 32.7109 | 301.8937 / 1179.6781 / 750.3945 | 119.5223 / 465.9887 / 265.625 |
-| Q15 | 0.7675 / 0.493 / 32.6602 | 0.764 / 0.4987 / 32.7109 | 233.0696 / 906.4129 / 753.8125 | 151.6455 / 592.7819 / 265.6797 |
-| Q16 | 8.0905 / 7.8386 / 33.8184 | 4.9742 / 4.73 / 33.8984 | 15.2251 / 48.2536 / 754.2891 | 94.7085 / 352.8568 / 269.2031 |
-| Q17 | 1.5094 / 1.3429 / 33.8184 | 1.5563 / 1.3667 / 33.8984 | 173.371 / 659.6069 / 751.7305 | 142.4148 / 560.0682 / 269.2852 |
-| Q18 | 1.0424 / 0.8921 / 33.8184 | 0.8581 / 0.6901 / 33.8984 | 156.9325 / 605.1396 / 752.7148 | 59.4502 / 231.9171 / 269.3516 |
-| Q19 | 3.98 / 3.7608 / 33.8184 | 1.9543 / 1.7294 / 33.8984 | 14.7937 / 46.5307 / 751.8828 | 65.2537 / 254.0632 / 269.7031 |
-| Q20 | 0.3518 / 0.203 / 33.8184 | 0.3679 / 0.2015 / 33.8984 | 11.6966 / 28.7057 / 751.3047 | 5.5019 / 17.983 / 267.4062 |
+| Q01 | 0.6342 / 0.3897 / 32.7305 | 0.5381 / 0.2797 / 34.4453 | 1.7475 / 2.1357 / 700.4336 | 2.85 / 2.9913 / 39.6133 |
+| Q02 | 0.4316 / 0.2739 / 32.7305 | 0.2936 / 0.1273 / 34.4492 | 333.3298 / 661.8555 / 707.9102 | 286.5961 / 394.472 / 216.8672 |
+| Q03 | 0.5026 / 0.3559 / 32.7344 | 0.281 / 0.135 / 34.4492 | 118.919 / 452.6799 / 712.207 | 89.2329 / 348.3365 / 217.6875 |
+| Q04 | 1.3065 / 1.1581 / 32.7344 | 0.2911 / 0.1574 / 34.4609 | 52.4787 / 188.9496 / 712.6758 | 233.9404 / 801.8688 / 263.5234 |
+| Q05 | 0.3766 / 0.2183 / 32.7344 | 0.2581 / 0.1147 / 34.5234 | 67.7595 / 248.8761 / 722.9922 | 20.9988 / 80.1254 / 264.0117 |
+| Q06 | 1.1109 / 0.9724 / 32.7344 | 1.2346 / 1.0932 / 34.5234 | 111.4848 / 429.943 / 728.7734 | 49.2255 / 192.6428 / 264.1445 |
+| Q07 | 0.2893 / 0.1243 / 32.7344 | 0.2521 / 0.1088 / 34.5234 | 145.4381 / 554.0924 / 737.9219 | 12.0432 / 44.9263 / 264.7617 |
+| Q08 | 8.6149 / 8.3975 / 32.7344 | 8.6797 / 8.4719 / 34.5234 | 95.3126 / 249.97 / 747.9844 | 202.1791 / 795.7368 / 265.8633 |
+| Q09 | 0.9767 / 0.8088 / 32.7344 | 0.9778 / 0.8169 / 34.5234 | 7.5237 / 15.9878 / 749.3633 | 5.4184 / 18.6964 / 264.9297 |
+| Q10 | 0.823 / 0.6742 / 32.7344 | 0.2787 / 0.1238 / 34.5234 | 158.8869 / 593.1612 / 752.3242 | 230.4682 / 905.424 / 268.25 |
+| Q11 | 0.399 / 0.2445 / 32.7344 | 0.255 / 0.1069 / 34.5234 | 172.487 / 670.5139 / 752.0195 | 162.4109 / 639.1104 / 268.4219 |
+| Q12 | 0.3934 / 0.2475 / 32.7344 | 0.2558 / 0.1149 / 34.5234 | 162.6335 / 632.0154 / 751.793 | 128.5536 / 505.4383 / 268.4336 |
+| Q13 | 1.4846 / 1.3256 / 32.7344 | 0.3914 / 0.2475 / 34.5938 | 175.8627 / 684.2086 / 755.3242 | 141.3331 / 555.9381 / 268.4492 |
+| Q14 | 0.412 / 0.2604 / 32.7344 | 0.2448 / 0.1052 / 34.5938 | 302.5154 / 1180.6814 / 756.5078 | 118.4461 / 464.9324 / 268.4648 |
+| Q15 | 0.7453 / 0.463 / 32.7344 | 0.657 / 0.3938 / 34.6484 | 230.682 / 896.6794 / 757.582 | 150.6742 / 592.1817 / 268.5273 |
+| Q16 | 4.6575 / 4.4266 / 33.8906 | 4.7309 / 4.499 / 36.168 | 14.9217 / 47.2216 / 758.4375 | 94.3978 / 359.3435 / 269.7969 |
+| Q17 | 1.5479 / 1.3633 / 33.8906 | 0.3969 / 0.2291 / 36.168 | 172.7549 / 655.9223 / 758.2227 | 141.4431 / 556.0824 / 269.8906 |
+| Q18 | 0.8291 / 0.668 / 33.8906 | 0.9387 / 0.7831 / 36.168 | 154.3178 / 599.6665 / 758.3828 | 60.0292 / 234.3721 / 269.9609 |
+| Q19 | 1.9602 / 1.7656 / 33.8906 | 2.9101 / 2.7195 / 36.168 | 14.6891 / 46.1132 / 756.1211 | 67.6739 / 256.134 / 270.9297 |
+| Q20 | 0.3799 / 0.2074 / 33.8906 | 0.2969 / 0.1362 / 36.168 | 9.9701 / 26.5651 / 756.707 | 5.6585 / 17.84 / 270.9336 |
 
-| Criteo | KSE V19 | KSE V21 | ClickHouse 25.8.33.6 | DuckDB 1.4.4 |
+| Criteo | KSE V21 | KSE V24 | ClickHouse 25.8.33.6 | DuckDB 1.4.4 |
 |---|---:|---:|---:|---:|
-| Q01 | 1.4451 / 1.2176 / 29.7891 | 0.6934 / 0.4215 / 29.6875 | 248.0192 / 255.5477 / 809.6797 | 1522.4059 / 5347.8502 / 163.5312 |
-| Q02 | 3.9151 / 3.7195 / 29.8672 | 3.9404 / 3.7378 / 29.8281 | 7717.0578 / 27773.0635 / 855.2188 | 23134.0437 / 89015.8417 / 269.9336 |
-| Q03 | 3.2215 / 3.0288 / 30.0117 | 3.4917 / 3.2552 / 29.9727 | 13781.036 / 52548.3847 / 893.8242 | 9519.4925 / 37423.1866 / 276.8281 |
-| Q04 | 1.7417 / 1.555 / 30.0117 | 1.9086 / 1.7042 / 29.9727 | 175.8268 / 367.5855 / 887.3086 | 3480.5037 / 3001.7653 / 287.625 |
-| Q05 | 17757.3155 / 7945.5887 / 32.3164 | 17719.4064 / 7930.3762 / 32.2344 | 35385.2233 / 40083.8804 / 897.0586 | 90558.2576 / 28751.3826 / 353.3164 |
-| Q06 | 3.9502 / 3.7094 / 31.5234 | 4.3166 / 3.9893 / 31.4688 | 33226.2884 / 119642.8322 / 919.6914 | 282479.82 / 192261.3976 / 750.8945 |
-| Q07 | 13781.1311 / 11836.5698 / 32.0977 | 13780.5886 / 11723.0584 / 32.0469 | 84820.144 / 113233.3267 / 951.5469 | 219071.8278 / 178525.0509 / 1018.8281 |
-| Q08 | 3421.4188 / 2564.8874 / 35.5117 | 3280.2053 / 2503.014 / 34.4727 | 6899.1581 / 15886.3814 / 960.9922 | 307495.2805 / 122592.4404 / 1350.8008 |
-| Q09 | 3.3699 / 3.0585 / 35.5117 | 3.8385 / 3.5276 / 33.5352 | 429061.7504 / 777509.4658 / 1028.5195 | 432911.8924 / 846633.3349 / 2384.9258 |
-| Q10 | 13616.4086 / 29073.6216 / 41.293 | 13821.4653 / 27369.7004 / 37.0703 | 67601.6479 / 257772.8761 / 1094.2812 | 75863.554 / 169636.708 / 2795.7812 |
-| Q11 | 2668.3504 / 2597.0938 / 41.293 | 2561.9191 / 2504.748 / 37.0703 | 37947.4369 / 111508.8628 / 1069.9961 | 167806.4339 / 211139.8729 / 2802.4023 |
-| Q12 | 811.6473 / 805.4143 / 41.293 | 800.7501 / 794.591 / 37.0703 | 15916.8893 / 54232.5848 / 4821.4961 | 21980.6818 / 62026.544 / 7478.3867 |
-| Q13 | 859.0896 / 852.4498 / 41.293 | 832.4431 / 826.3471 / 37.0703 | 8072.9508 / 31424.8382 / 4870.1602 | 10793.5597 / 41251.5416 / 7546.3242 |
-| Q14 | 34736.5008 / 74024.0732 / 52.5547 | 34128.6783 / 72801.3035 / 49.3477 | 83366.6667 / 321868.9871 / 2697.8828 | 163325.4848 / 203864.7089 / 4921.2305 |
-| Q15 | 136.3966 / 135.179 / 49.0586 | 135.7684 / 134.497 / 49.3477 | 55876.4444 / 219519.2632 / 1147.5547 | 83422.8855 / 111778.4728 / 3856.2422 |
-| Q16 | 3.4124 / 3.145 / 49.0586 | 3.3632 / 3.112 / 49.3477 | 8247.0673 / 32333.1662 / 1139.5898 | 9900.321 / 37905.3647 / 2841.1055 |
-| Q17 | 71.7611 / 70.9991 / 49.0586 | 70.7526 / 70.0435 / 49.3477 | 9800.2185 / 38402.6114 / 1142.5586 | 28043.1953 / 47491.911 / 2842.6328 |
-| Q18 | 6.2502 / 4.2955 / 49.0586 | 6.2919 / 4.3698 / 49.3477 | 4621.6259 / 17525.5686 / 1129.6875 | 12802.2389 / 13676.4055 / 2865.2188 |
-| Q19 | 11.6238 / 9.6737 / 49.0586 | 11.9608 / 9.9971 / 49.3555 | — | 13033.3887 / 5892.5835 / 3042.9648 |
-| Q20 | 665.0425 / 653.399 / 51.5469 | 652.7296 / 641.0086 / 49.8164 | 2546.5773 / 7272.8512 / 1138.5664 | 148019.612 / 68205.0432 / 3034.3906 |
+| Q01 | 0.7065 / 0.4289 / 29.707 | 0.68 / 0.4172 / 29.7891 | 222.6732 / 227.8097 / 903.082 | 1516.0808 / 5351.0628 / 165.0742 |
+| Q02 | 4.0306 / 3.7963 / 29.8477 | 4.0291 / 3.8261 / 29.9922 | 7511.8531 / 27186.4455 / 943.6797 | 23146.1525 / 88265.7012 / 271.2305 |
+| Q03 | 3.5704 / 3.345 / 29.9922 | 0.7439 / 0.5659 / 30.1328 | 13758.8517 / 52538.7889 / 981.0273 | 9444.895 / 37129.8022 / 276.2305 |
+| Q04 | 2.0281 / 1.8358 / 29.9922 | 1.8374 / 1.662 / 30.1484 | 161.1678 / 334.338 / 983.7383 | 3977.6143 / 2963.6675 / 287.2969 |
+| Q05 | 17706.3679 / 7949.4995 / 32.1914 | 17771.3675 / 7932.7355 / 32.4844 | 35494.006 / 41225.1188 / 997.2422 | 112399.9737 / 28802.4331 / 356.1406 |
+| Q06 | 4.1259 / 3.8721 / 31.5156 | 1.7425 / 1.5024 / 31.668 | 33154.8806 / 119788.5571 / 985.375 | 321682.9242 / 186148.1477 / 750.4219 |
+| Q07 | 13776.1023 / 11731.9104 / 32.0938 | 13789.706 / 12247.8897 / 32.2461 | 84648.0675 / 114352.955 / 1008.957 | 258417.0928 / 163642.6224 / 1020.1523 |
+| Q08 | 3291.3702 / 2510.5392 / 34.5781 | 3332.3542 / 2534.5611 / 34.8633 | 6644.4832 / 15602.2381 / 1024.9688 | 302358.129 / 117067.1884 / 1351.3633 |
+| Q09 | 3.3652 / 3.0878 / 33.582 | 2.2515 / 1.9782 / 33.6797 | 428590.0064 / 791643.5251 / 1187.4062 | 481358.3834 / 790444.4431 / 2389.1328 |
+| Q10 | 13747.7571 / 27365.8682 / 37.1172 | 13712.5757 / 27398.6492 / 37.2227 | 67231.33 / 257079.0334 / 1225.3086 | 80929.2158 / 164558.8441 / 2801.7578 |
+| Q11 | 2585.0784 / 2511.4853 / 37.1172 | 2573.7281 / 2515.8606 / 37.2266 | 36885.2331 / 113719.7164 / 1183.6953 | 184659.2763 / 202485.1163 / 2805.1055 |
+| Q12 | 798.6384 / 793.06 / 37.1172 | 604.8431 / 600.4567 / 37.2266 | 15516.5108 / 52038.1078 / 4832.457 | 25028.626 / 58409.8531 / 7495.7422 |
+| Q13 | 831.3276 / 825.4847 / 37.1172 | 306.7188 / 304.2788 / 37.2266 | 7424.5436 / 28957.172 / 4879.9453 | 12307.0148 / 39436.1381 / 7561.7188 |
+| Q14 | 34236.4478 / 73119.6594 / 49.3711 | 34293.8233 / 73149.7966 / 49.4531 | 82284.3911 / 318177.2648 / 2861.6602 | 170952.6768 / 208500.7124 / 5193.1602 |
+| Q15 | 135.6909 / 134.4634 / 49.3711 | 136.8148 / 135.4414 / 49.4531 | 55524.116 / 218953.2541 / 1284.8828 | 81455.5361 / 113156.1483 / 3634.5703 |
+| Q16 | 3.3372 / 3.0485 / 49.3711 | 0.8378 / 0.6061 / 49.4531 | 8211.339 / 32214.0909 / 1243.2656 | 9889.8936 / 37625.9135 / 2620.8594 |
+| Q17 | 69.9299 / 69.2564 / 49.3711 | 71.5831 / 70.8401 / 49.4531 | 9744.7503 / 38246.9382 / 1265.5039 | 20182.0381 / 48375.0298 / 2624.1484 |
+| Q18 | 6.009 / 3.7265 / 49.3711 | 4.3556 / 2.508 / 49.457 | 4571.089 / 17410.8063 / 1251.3125 | 12756.8783 / 13265.7044 / 2648.1133 |
+| Q19 | 12.1307 / 9.7951 / 49.3789 | 11.2672 / 9.3714 / 49.4648 | — | 13148.2748 / 5957.8846 / 2827.7383 |
+| Q20 | 658.9359 / 649.8991 / 49.8398 | 662.8791 / 650.9361 / 49.9258 | 2504.3973 / 7302.3832 / 1235.7891 | 179521.3372 / 69296.1649 / 2825.6055 |
 
 </details>
 
