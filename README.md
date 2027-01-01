@@ -88,7 +88,17 @@ Time and resource measurements exclude preparation and opening. KSE took **13 se
 
 **Criteo sin Q09 / excluding Q09** · 18 SQL · KSE V21 87861.4539 ms · KSE V24 87270.62 ms · ClickHouse 25.8.33.6 471493.6833 ms · DuckDB 1.4.4 1810625.3553 ms
 
-**Apertura / Opening · KSE V24** · SF1 2323.1565 ms · NYC 12965.771 ms · Criteo 201.8105 ms
+**Apertura / Opening** · ms / CPU ms / RSS MiB
+
+| Datos / Data | KSE V21 | KSE V24 | ClickHouse | DuckDB |
+|---|---:|---:|---:|---:|
+| TPC-H SF1 | 2322.7042 / 2200.5695 / 202.8809 | 2323.1565 / 2264.2535 / 203.0215 | 444.8222 / 520.6820 / 682.0469 | 23.3257 / 19.0271 / 38.2773 |
+| NYC | 19994.0420 / 22138.9025 / 111.0801 | 12965.7710 / 22042.0940 / 120.5234 | 442.3674 / 567.6900 / 696.1406 | 21.9113 / 18.3229 / 38.1367 |
+| Criteo | 174.7672 / 101.1540 / 28.9102 | 201.8105 / 102.2480 / 29.0547 | — / 7975.1630 / 884.7969 | 17.8720 / 16.4078 / 37.8516 |
+
+**ES** · La apertura incluye el arranque del servidor de KSE o ClickHouse. DuckDB abre el catálogo mediante su API C. En Criteo medí la CPU y la memoria de ClickHouse antes de iniciar el cliente, sin registrar el instante de disponibilidad. En Taxis, las dos versiones de KSE usan proyecciones automáticas en esta tabla.
+
+**EN** · Opening includes starting the KSE or ClickHouse server. DuckDB opens the catalog through its C API. For ClickHouse on Criteo, I measured CPU and memory before starting the client, without timing readiness. For NYC taxis, both KSE versions in this table use automatic projections.
 
 **Reconstrucción de índices de Criteo / Criteo index rebuild** · 535.95 s · CPU 558.50 s · RSS 1305.64 MiB
 
